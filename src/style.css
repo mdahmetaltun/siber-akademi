@@ -403,3 +403,26 @@ h3.scene-at{margin-top:24px}
 .row-talks a{color:var(--cobalt)}
 .talk em{display:block;font:600 .85rem var(--display);color:var(--ink)}
 @media (max-width:860px){.row-talks{margin-left:60px}}
+/* Gelen kutusu ve yetki matrisi */
+.inbox{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:20px;margin:0 0 20px}
+.inbox-list,.lesson-text .inbox-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:start}.lesson-text .inbox-list li{margin:0;padding:0}.lesson-text .inbox-list li::before{content:none}
+.inbox-list button{width:100%;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 14px;cursor:pointer;display:grid;gap:2px;font:500 .95rem/1.35 var(--display)}
+.inbox-list button[aria-current]{border-color:var(--ink);background:var(--paper-2)}.inbox-list em{font-style:normal;font-weight:700}.inbox-list em.yes{color:var(--ink)}.inbox-list em.no{color:var(--cobalt)}
+.mail{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px;min-width:0}.mail .mail-name,.mail .part,.mail .clue-why,.mail .mail-help{margin:0 0 8px}
+.mail .part{display:block;width:100%;text-align:left;padding:8px 12px;border:2px solid transparent;border-radius:10px;background:none;color:var(--ink);font:inherit;overflow-wrap:anywhere}
+.mail button.part{border:2px dashed var(--line);cursor:pointer}.mail button.part:hover{border-color:var(--ink)}.mail .part.on{border:2px solid var(--ink);background:var(--saffron);color:#231a05}
+.mail .part.clue{background:var(--saffron);color:#231a05}.mail .part.false-alarm{border:2px dashed var(--cobalt)}.mail .clue-why{padding:0 12px 6px 26px;font-weight:600}
+.mail .btn{margin-top:14px}.mail .seg{margin-top:16px}
+.perm{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}.perm label{display:grid;gap:6px;align-content:start;font:600 .98rem/1.3 var(--display)}
+.perm select{font:inherit;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}.perm select:disabled{opacity:1}
+.perm .good select{border-color:var(--lichen);background:var(--lichen);color:#10231a}.perm .high select,.perm .low select{border-color:var(--cobalt)}.perm em{font-style:normal;font-weight:700}
+@media(max-width:760px){.inbox{grid-template-columns:minmax(0,1fr)}}
+/* Telefonda üç ve daha çok sütunlu tablo, her satırı ayrı kart olarak gösterir. */
+@media(max-width:620px){
+  .table.wide table,.table.wide tbody,.table.wide tr,.table.wide td{display:block;width:100%}.table.wide thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .table.wide tr{border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;background:var(--card)}
+  .table.wide td{border:0;padding:5px 0;overflow-wrap:anywhere}.table.wide td:first-child{font-size:1.05rem}.table.wide td:empty{display:none}
+  .table.wide td:not(:first-child)::before{content:attr(data-h);display:block;font:700 .82rem var(--display);color:var(--ink)}
+  .table.wide td:not([data-h])::before{content:none!important}
+  .table td{overflow-wrap:anywhere}
+}

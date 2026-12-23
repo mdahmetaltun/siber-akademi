@@ -9,7 +9,7 @@ export function richText(src){
     const lines = block.split('\n');
     if (lines[0].startsWith('|')) {
       const [head, ...body] = lines.map(row);
-      return `<div class="table"><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      return `<div class="table${head.length > 2 ? ' wide' : ''}"><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${r.map((c, i) => `<td${head[i] ? ` data-h="${esc(head[i].replace(/\*\*/g, ''))}"` : ''}>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
     if (lines[0].startsWith('- ')) return `<ul>${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
     if (lines[0].startsWith('? ')) {

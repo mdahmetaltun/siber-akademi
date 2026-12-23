@@ -105,3 +105,5 @@ window.COURSE = [
   ['Fidye yazılımının ulaşması en zor kopya hangisi?','Which copy is hardest for ransomware to reach?','Çevrimdışı ya da değiştirilemez kopya','An offline or immutable copy','Aynı bilgisayardaki kopya','A copy on the same computer','Sürekli bağlı ortak sürücü','An always-connected shared drive'],
   ['Biri oltalama bağlantısına tıkladıysa?','Someone clicked a phishing link. Now?','Hemen bildirmesi desteklenir','Support them to report at once','Suçlanır','Blame them','Sessiz kalınır','Stay quiet']]}
 ];
+/* Yeniden yazılan modüllerin gerekçeli soruları (ders-*.js) buraya eklenir. */
+window.QUIZ = {};

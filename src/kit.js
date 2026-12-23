@@ -35,6 +35,7 @@ export const LEVELS = [
 const find = id => window.COURSE.find(m => m.id === id);
 export const M = [...LEVELS[0].ids, ...LEVELS[1].ids].map(find);
 window.COURSE = M;
+M.forEach(m => { m.q = window.QUIZ[m.id] || m.q; });
 /* Uzman kademesi: temel eğitimden ve belgesinden bağımsız ilerler. */
 export const X = window.EXPERT;
 X.forEach((m, i) => { m.no = M.length + 1 + i; });
