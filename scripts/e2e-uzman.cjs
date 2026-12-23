@@ -16,7 +16,7 @@ const u = 'http://127.0.0.1:4398/';
       /* uzman kademesi */
       const forward = async () => { await p.click('[data-fwd]'); await p.waitForTimeout(80); };
       const lab = s => p.locator('.lab-body ' + s);
-      await go('egitim'); if (await p.locator('.level').count() !== 3 || await p.locator('.level:last-of-type .syllabus li').count() !== 8) errs.push('expert list');
+      await go('egitim'); if (await p.locator('.level').count() !== 3 || await p.locator('.level:last-of-type .syllabus li').count() !== 10) errs.push('expert list');
       await go('egitim-csf'); await forward(); await forward();
       for (let i = 0; i < 3; i++) { await lab(`[data-lab="${i},GV.SC"]`).click(); await lab(`[data-lab="${i},PR.AT"]`).click(); await lab(`[data-lab="${i},check"]`).click(); }
       await shot('esle'); await forward(); await forward(); await forward();
@@ -39,7 +39,21 @@ const u = 'http://127.0.0.1:4398/';
         await lab('[data-lab="again"]').click();
       }
       { const w = await p.evaluate(() => document.documentElement.scrollWidth); if (w > vp.width + 2) errs.push(`${name} overflow lab ${w}`); }
-      await p.evaluate(() => window.APP.setLang('en')); await go('egitim-csf'); await go('egitim-olay');
+      /* uzman sınavı ve belgesi: önce kilitli, sekiz modülden sonra açık; temel belge etkilenmez */
+      await go('egitim-uzman-final'); if (await p.evaluate(() => location.hash) !== '#egitim') errs.push('expert exam lock');
+      await go('egitim-uzman-belge'); if (await p.locator('#cname').count()) errs.push('expert cert lock');
+      const ids = await p.evaluate(() => window.EXPERT.map(m => m.id));
+      await p.evaluate(ids => { const c = JSON.parse(localStorage.getItem('cbs.course')); ids.slice(0, -1).forEach(i => (c.passed[i] = true)); delete c.xfinal; localStorage.setItem('cbs.course', JSON.stringify(c)); }, ids); await p.goto(u + '#egitim-oncelik'); await p.reload(); await p.waitForTimeout(500);
+      while (await p.locator('[data-fwd]').count()) { await p.click('[data-fwd]'); await p.waitForTimeout(50); }
+      await p.click('[data-quiz]'); await answerAll(true); await p.waitForTimeout(400); await p.click('.stage a.solid[href="#egitim-uzman-final"]'); await p.waitForTimeout(400);
+      await p.click('[data-start]'); await answerAll(false); await p.waitForTimeout(300); if (await p.evaluate(() => JSON.parse(localStorage.getItem('cbs.course')).xfinal)) errs.push('expert fail counted');
+      await p.click('[data-start]'); await answerAll(true); await p.waitForTimeout(500); const x = await p.evaluate(() => JSON.parse(localStorage.getItem('cbs.course'))); if (x.xfinal?.score !== 24 || x.final) errs.push('expert score ' + JSON.stringify([x.xfinal, x.final]));
+      await p.click('a[href="#egitim-uzman-belge"]'); await p.fill('#cname', 'Ayşe Örnek Öğrenci'); await p.click('.name .btn'); await p.waitForSelector('.cert img[src^="data:image/png"]');
+      { const [d] = await Promise.all([p.waitForEvent('download'), p.click('#dl')]); if (!/uzman/.test(d.suggestedFilename())) errs.push('expert cert file'); await d.saveAs(`${out}/${name}-uzman-belge.png`); }
+      await go('egitim-belge'); if (await p.locator('#cname').count()) errs.push('core cert opened');
+      await go('egitim'); await p.screenshot({ path: `${out}/${name}-egitim.png`, fullPage: true });
+      await p.evaluate(() => window.APP.setLang('en')); await go('egitim-uzman-belge'); await p.waitForSelector('.cert img[src^="data:image/png"]'); { const [d] = await Promise.all([p.waitForEvent('download'), p.click('#dl')]); await d.saveAs(`${out}/${name}-uzman-belge-en.png`); }
+      await go('egitim-csf'); await go('egitim-olay');
     } catch (e) { errs.push(`${name} at ${step}: ${e.message.split('\n').slice(0, 14).join(' | ')}`); }
     await c.close();
   }));

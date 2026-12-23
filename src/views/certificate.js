@@ -1,14 +1,16 @@
 /* Tamamlama belgesi: çizim ve indirme. */
-import { S, T, t, M, state, QUIZ_N, QUIZ_PASS, FINAL_N } from '../kit.js';
+import { S, T, t, TRACKS, state, QUIZ_N, QUIZ_PASS } from '../kit.js';
 
 export const loadFonts = () => Promise.all(["800 80px 'Bricolage Grotesque Variable'", "400 30px 'Source Serif 4 Variable'", "700 30px 'Source Serif 4 Variable'"].map(f => document.fonts.load(f))).catch(() => {});
   /* ---------- belge ---------- */
-function code(){
+function code(tr){
+    const res = state[tr.key], expert = tr === TRACKS.expert;
     let h = 2166136261;
-    for (const c of state.name + '|' + state.final.date + '|' + state.final.score) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
-    return 'SBG-' + state.final.date.replace(/-/g,'') + '-' + (h >>> 0).toString(16).toUpperCase().padStart(8,'0');
+    for (const c of state.name + '|' + res.date + '|' + res.score + (expert ? '|uzman' : '')) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
+    return (expert ? 'SBG-U-' : 'SBG-') + res.date.replace(/-/g,'') + '-' + (h >>> 0).toString(16).toUpperCase().padStart(8,'0');
   }
-export function paint(cv){
+export function paint(cv, tr = TRACKS.core){
+    const res = state[tr.key], expert = tr === TRACKS.expert, M = tr.mods, ask = expert ? [M[0].pass, M[0].n] : [QUIZ_PASS, QUIZ_N];
     const g = cv.getContext('2d'), W = cv.width = 2000, H = cv.height = 1414;
     const d = "'Bricolage Grotesque Variable', sans-serif", b = "'Source Serif 4 Variable', serif";
     g.fillStyle = '#fbf5ec'; g.fillRect(0,0,W,H);
@@ -28,24 +30,25 @@ export function paint(cv){
     g.textBaseline = 'alphabetic';
     line(t(['Sivas Cumhuriyet Üniversitesi','Sivas Cumhuriyet University']), 150, 34, 700, b);
     line(t(['Laboratuvar Siber Biyogüvenlik Projesi','Laboratory Cyberbiosecurity Project']), 196, 30, 400, b);
-    line(t(['Tamamlama belgesi','Certificate of completion']), 350, 92, 800, d);
+    line(t(expert ? ['Uzman kademesi belgesi','Expert level certificate'] : ['Tamamlama belgesi','Certificate of completion']), 350, 92, 800, d);
     line(state.name, 505, 84, 700, d, '#e03e24');
     g.fillStyle = '#e03e24'; g.fillRect(X, 540, 300, 10);
-    line(t(['“Laboratuvar Siber Biyogüvenliği” çevrim içi öz-öğrenme programını tamamlamıştır.','has completed the online self-study programme “Laboratory Cyberbiosecurity”.']), 620, 36, 400, b);
+    line(t(expert ? ['“Laboratuvar Siber Biyogüvenliği” çevrim içi öz-öğrenme programının uzman kademesini tamamlamıştır.','has completed the expert level of the online self-study programme “Laboratory Cyberbiosecurity”.'] : ['“Laboratuvar Siber Biyogüvenliği” çevrim içi öz-öğrenme programının temel ve uygulayıcı kademelerini tamamlamıştır.','has completed the foundation and practitioner levels of the online self-study programme “Laboratory Cyberbiosecurity”.']), 620, 36, 400, b);
     line(t(['Tamamlanan modüller','Modules completed']), 700, 30, 700, b);
-    M.forEach((m,n) => { g.font = `400 27px ${b}`; g.fillStyle = '#2a1a14'; const half = Math.ceil(M.length / 2); g.fillText(`${n+1}. ${t(m.title)}`, X + (n >= half ? 700 : 0), 752 + (n % half)*46, 680); });
-    line(t([`Final sınavı: ${state.final.score}/${FINAL_N}. Modül sınavı geçme ölçütü ${QUIZ_PASS}/${QUIZ_N}. Tarih: ${state.final.date}.`, `Final exam: ${state.final.score}/${FINAL_N}. Module pass mark ${QUIZ_PASS}/${QUIZ_N}. Date: ${state.final.date}.`]), 990, 30, 400, b);
+    M.forEach((m,n) => { g.font = `400 27px ${b}`; g.fillStyle = '#2a1a14'; const half = Math.ceil(M.length / 2); g.fillText(`${m.no || n+1}. ${t(m.title)}`, X + (n >= half ? 700 : 0), 752 + (n % half)*46, 680); });
+    line(t([`Final sınavı: ${res.score}/${tr.n}. Modül sınavı geçme ölçütü ${ask.join('/')}. Tarih: ${res.date}.`, `Final exam: ${res.score}/${tr.n}. Module pass mark ${ask.join('/')}. Date: ${res.date}.`]), 990, 30, 400, b);
     line('Prof. Dr. Ahmet Altun', 1120, 36, 700, b);
     line(t(['Proje yürütücüsü','Project lead']), 1164, 28, 400, b);
-    line(t(['Belge kodu: ','Certificate code: ']) + code(), 1270, 26, 600, b);
-    line(t(['Kimlik doğrulaması yapılmadan, katılımcının kendi beyanıyla üretilmiştir. Resmî akreditasyon, kredi ya da mesleki yeterlik belgesi değildir.','Generated from the learner’s own entry without identity verification. Not an accreditation, academic credit or professional qualification.']), 1330, 24, 400, b, '#6e574a');
+    line(t(['Belge kodu: ','Certificate code: ']) + code(tr), 1270, 26, 600, b);
+    if (expert) line(t(['“Uzman” kademenin adıdır; unvan ya da yetki vermez.','“Expert” is the name of the level; it confers no title or authority.']), 1366, 21, 400, b);
+    line(t(['Kimlik doğrulaması yapılmadan, katılımcının kendi beyanıyla üretilmiştir. Resmî akreditasyon, kredi ya da mesleki yeterlik belgesi değildir.','Generated from the learner’s own entry without identity verification. Not an accreditation, academic credit or professional qualification.']), 1330, 21, 400, b);
   }
 let downloads;                       /* claude.ai önizlemesinde indirme yetkisi; başka yerde null */
 const host = () => downloads !== undefined ? Promise.resolve(downloads)
     : Promise.resolve(window.claude && window.claude.use ? window.claude.use('downloads') : null).then(d => (downloads = d || null));
-export async function download(cv, status){
+export async function download(cv, status, tr = TRACKS.core){
     const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-    const filename = 'siber-biyoguvenlik-belgesi.png';
+    const filename = tr === TRACKS.expert ? 'siber-biyoguvenlik-uzman-belgesi.png' : 'siber-biyoguvenlik-belgesi.png';
     try {
       const d = await host();
       if (d) await d.save({filename, data: blob});

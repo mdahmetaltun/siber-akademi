@@ -30,7 +30,7 @@ export const cover = x => (chosen(x) ? `covers/${chosen(x)}.jpg` : null);
 export const LEVELS = [
   { title: ['Temel', 'Foundations'], who: ['Laboratuvarda çalışan herkes için.', 'For everyone who works in a laboratory.'], ids: ['temeller', 'bilgi', 'korunma', 'mfa'] },
   { title: ['Uygulayıcı', 'Practitioner'], who: ['Cihaz kullananlar, numune kabul ve araştırmacılar için.', 'For instrument users, sample reception and researchers.'], ids: ['varlik', 'hirsizlik', 'isbirligi', 'butunluk', 'yz'] },
-  { title: ['Uzman', 'Expert'], who: ['Yöneticiler, biyogüvenlik ve BT sorumluları için. Kilitsizdir, belgeyi etkilemez.', 'For managers, biosafety and IT leads. Unlocked, and it does not affect the certificate.'], ids: ['csf', 'olay', 'ot', 'veri', 'mimari', 'mevzuat', 'sop', 'oncelik'] }
+  { title: ['Uzman', 'Expert'], who: ['Yöneticiler, biyogüvenlik ve BT sorumluları için. Kilitsizdir; kendi sınavı ve belgesi vardır.', 'For managers, biosafety and IT leads. Unlocked, with its own exam and certificate.'], ids: ['csf', 'olay', 'ot', 'veri', 'mimari', 'mevzuat', 'sop', 'oncelik'] }
 ];
 const find = id => window.COURSE.find(m => m.id === id);
 export const M = [...LEVELS[0].ids, ...LEVELS[1].ids].map(find);
@@ -39,16 +39,21 @@ M.forEach(m => { m.q = window.QUIZ[m.id] || m.q; });
 /* Uzman kademesi: temel eğitimden ve belgesinden bağımsız ilerler. */
 export const X = window.EXPERT;
 X.forEach((m, i) => { m.no = M.length + 1 + i; });
-export const QUIZ_N = 5, QUIZ_PASS = 4, FINAL_N = 20, FINAL_PASS = 15;
-const fresh = () => ({ read: {}, passed: {}, final: null, name: '' });
+export const QUIZ_N = 5, QUIZ_PASS = 4;
+/* İki belge yolu. key: ilerlemede sonucun adı; per: her modülden en az kaç soru. */
+export const TRACKS = {
+  core: { key: 'final', mods: M, n: 20, pass: 15, per: 2, exam: 'egitim-final', cert: 'egitim-belge' },
+  expert: { key: 'xfinal', mods: X, n: 24, pass: 18, per: 3, exam: 'egitim-uzman-final', cert: 'egitim-uzman-belge' }
+};
+const fresh = () => ({ read: {}, passed: {}, final: null, xfinal: null, name: '' });
 export const state = Object.assign(fresh(), S.load('course', {}));
 export const save = () => { S.save('course', state); S.sideProgress?.(); };
 export const reset = () => { Object.assign(state, fresh()); save(); };
 export const cards = m => window.LESSONS[m.id];
 export const readCount = m => cards(m).filter((_, i) => state.read[`${m.id}:${i}`]).length;
 export const unlocked = i => i === 0 || !!state.passed[M[i - 1].id] || !!state.passed[M[i].id];
-export const allPassed = () => M.every(m => state.passed[m.id]);
-export const finalOk = () => !!state.final && state.final.score >= FINAL_PASS;
+export const allPassed = (tr = TRACKS.core) => tr.mods.every(m => state.passed[m.id]);
+export const finalOk = (tr = TRACKS.core) => !!state[tr.key] && state[tr.key].score >= tr.pass;
 export function progress(){
   const total = M.reduce((n, m) => n + cards(m).length + 1, 0) + 1;
   const done = M.reduce((n, m) => n + readCount(m) + (state.passed[m.id] ? 1 : 0), 0) + (finalOk() ? 1 : 0);

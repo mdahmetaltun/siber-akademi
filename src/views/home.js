@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { startContours } from '../contours.ts';
-import { S, T, $, calm, cleanups, t, M, state, unlocked, nextStep, progress, ring, sessions, others, cover, who, esc } from '../kit.js';
+import { S, T, $, calm, cleanups, t, M, X, state, unlocked, nextStep, progress, ring, sessions, others, cover, who, esc } from '../kit.js';
 
 S.view('home', main => {
   const n = nextStep();
@@ -13,7 +13,7 @@ S.view('home', main => {
     <div class="hero-main">
       <p class="hero-place">${T('Sivas Cumhuriyet Üniversitesi, açık eğitim','Sivas Cumhuriyet University, open course')}</p>
       <h1 aria-label="${words.join('')}">${words.map((w, i) => `<span class="w${i}" data-split aria-hidden="true">${w}</span>`).join('')}</h1>
-      <p class="hero-lead">${T('Laboratuvarınızdaki numuneyi, veriyi ve cihazı korumayı dokuz modülde öğrenin, sınavı geçin, belgenizi alın.','Learn to protect samples, data and instruments in your laboratory in nine modules, pass the exam and get your certificate.')}</p>
+      <p class="hero-lead">${T('Laboratuvarınızdaki numuneyi, veriyi ve cihazı korumayı on yedi modülde öğrenin, sınavları geçin, belgelerinizi alın.','Learn to protect samples, data and instruments in your laboratory in seventeen modules, pass the exams and get your certificates.')}</p>
     </div>
     <a class="continue" href="#${n.href}">
       ${ring(progress(), 110)}
@@ -22,12 +22,13 @@ S.view('home', main => {
   </section>
 
   <section class="journey">
-    <header class="sec-head"><h2 data-rise>${T('Dokuz modül, bir belge','Nine modules, one certificate')}</h2></header>
+    <header class="sec-head"><h2 data-rise>${T('On yedi modül, iki belge','Seventeen modules, two certificates')}</h2></header>
     <div class="track-wrap"><ol class="track">
       ${M.map((m, i) => `<li class="${state.passed[m.id] ? 'done' : unlocked(i) ? 'open' : 'locked'} c${i % 3}">
         <a href="#${unlocked(i) ? 'egitim-' + m.id : 'egitim'}"><span class="num">${i + 1}</span><h3>${esc(t(m.title))}</h3>
         <span class="status">${state.passed[m.id] ? T('Geçildi','Passed') : unlocked(i) ? T('Açık','Open') : T('Sırada','Up next')}</span></a></li>`).join('')}
       <li class="cert-card"><a href="#egitim-belge"><span class="num">★</span><h3>${T('Tamamlama belgesi','Certificate of completion')}</h3><span class="status">${T('Final sınavından sonra','After the final exam')}</span></a></li>
+      <li class="open c1"><a href="#egitim-${(X.find(m => !state.passed[m.id]) || X[0]).id}"><span class="num">10–${M.length + X.length}</span><h3>${T('Uzman kademesi: sekiz modül','Expert level: eight modules')}</h3><span class="status">${T('Açık, ayrı belgeli','Open, own certificate')}</span></a></li>
     </ol></div>
   </section>
 

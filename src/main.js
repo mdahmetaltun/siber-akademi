@@ -62,7 +62,7 @@ function draw(){
   ScrollTrigger.getAll().forEach(t => t.kill());
   const h = (location.hash || '#home').slice(1) || 'home';
   document.body.dataset.view = section(h);
-  document.body.classList.toggle('focus', /^egitim-(?!belge)/.test(h));
+  document.body.classList.toggle('focus', /^egitim-(?!(uzman-)?belge)/.test(h));
   route();
   $$('nav.main a').forEach(a => { const on = a.getAttribute('href').slice(1) === section(h); a.classList.toggle('on', on); on ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'); });
   lenis?.scrollTo(0, { immediate: true });
