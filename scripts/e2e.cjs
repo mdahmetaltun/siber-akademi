@@ -19,7 +19,7 @@ const u = 'http://127.0.0.1:4398/';
       const answerAll = async right => { for (;;) { await p.click(`.answer[data-o="${right ? 0 : 1}"]`); const last = /Bitir|Finish/.test(await p.textContent('[data-next]')); await p.click('[data-next]'); await p.waitForTimeout(80); if (last) break; } };
       for (let i = 0; i < ids.length; i++) {
         await go('egitim-' + ids[i]);
-        while (await p.locator('[data-fwd]').count()) { if (i === 0 && !(await p.locator('.card-slide').count())) break; if (i === 1 && /1\//.test(await p.textContent('.stage-count'))) await shot('lesson'); await p.click('[data-fwd]'); await p.waitForTimeout(60); }
+        while (await p.locator('[data-fwd]').count()) { if (i === 0 && !(await p.locator('.reader').count())) break; if (i === 1 && /1\//.test(await p.textContent('.stage-count'))) await shot('lesson'); await p.click('[data-fwd]'); await p.waitForTimeout(60); }
         await p.click('[data-quiz]');
         if (i === 0) { await answerAll(false); await p.waitForTimeout(700); if (await p.evaluate(() => !!JSON.parse(localStorage.getItem('cbs.course')).passed.temeller)) errs.push('fail counted'); await p.click('[data-quiz]'); }
         if (i === 1) { await p.waitForTimeout(700); await p.keyboard.press('1'); await p.waitForTimeout(300); await shot('quiz'); await p.click('.stage-top a'); await go('egitim-' + ids[i]); while (await p.locator('[data-fwd]').count()) { await p.click('[data-fwd]'); await p.waitForTimeout(60); } await p.click('[data-quiz]'); }

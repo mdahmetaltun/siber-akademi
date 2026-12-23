@@ -1,0 +1,21 @@
+/* Ders metinlerinin küçük biçimini HTML'e çevirir: paragraf, madde, vaka kutusu, tablo, **kalın**. */
+const esc = window.esc;
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const row = l => l.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+
+export function richText(src){
+  return src.trim().split(/\n\s*\n/).map(block => {
+    const lines = block.split('\n');
+    if (lines[0].startsWith('|')) {
+      const [head, ...body] = lines.map(row);
+      return `<div class="table"><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    if (lines[0].startsWith('- ')) return `<ul>${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+    if (lines[0].startsWith('> ')) {
+      const [title, ...rest] = block.slice(2).split(' :: ');
+      return `<aside class="case"><b>${inline(title)}</b><p>${inline(rest.join(' :: '))}</p></aside>`;
+    }
+    return `<p>${lines.map(inline).join('<br>')}</p>`;
+  }).join('');
+}
+export const minutes = lessons => Math.max(1, Math.round(lessons.reduce((n, l) => n + l[2].split(/\s+/).length, 0) / 150));

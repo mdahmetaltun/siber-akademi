@@ -316,3 +316,39 @@ kbd{border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:.8rem
   .stage-top .btn{min-height:36px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ders okuyucu */
+.stage-body:has(.reader){justify-content:flex-start;width:min(1240px,100%)}
+.reader{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;align-items:start}
+.toc{position:sticky;top:20px}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:l}
+.toc li{counter-increment:l}
+.toc button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-left:3px solid var(--line);padding:9px 12px;cursor:pointer;font:600 .92rem/1.3 var(--display);color:var(--ink-soft)}
+.toc button::before{content:counter(l);min-width:1.2em}
+.toc button.read{border-color:var(--lichen)}
+.toc button.at{border-color:var(--cobalt);color:var(--ink);background:var(--paper-2)}
+.lesson-text{max-width:72ch}
+.stage .lesson-text .big-num{display:block;font:200 clamp(4rem,9vw,7rem)/1 var(--display);color:var(--cobalt)}
+.lesson-text.c1 .big-num{color:var(--lichen)!important}.lesson-text.c2 .big-num{color:var(--saffron)!important}
+.stage .lesson-text h2{font-size:clamp(2rem,4.6vw,3.8rem)}
+.lesson-text p,.lesson-text li{font-size:1.14rem;line-height:1.7}
+.lesson-text ul{padding-left:1.2em}.lesson-text li{margin-bottom:6px}.lesson-text li::marker{color:var(--cobalt)}
+.case{margin:26px 0;padding:20px 24px;border-radius:var(--r);background:var(--ink);color:var(--paper)}
+.case b{display:block;font:800 1.15rem var(--display);color:var(--saffron);margin-bottom:6px}
+:root[data-theme=dark] .case b{color:var(--cobalt)}
+.case p{margin:0}
+.table{overflow-x:auto;margin:22px 0}
+.table table{width:100%;border-collapse:collapse;font-size:1rem}
+.table th{font-family:var(--display);text-align:left;background:var(--paper-2)}
+.table th,.table td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.table td:first-child{font-weight:600}
+.notes-list{padding:20px var(--gutter);max-width:1000px}
+.notes-list details{border-top:1px solid var(--line);padding:6px 0}
+.notes-list summary{cursor:pointer;font:700 1.3rem/1.3 var(--display);padding:12px 0}
+@media (max-width:860px){
+  .reader{grid-template-columns:1fr;gap:12px}
+  .toc{position:static;overflow-x:auto}
+  .toc ol{display:flex;gap:4px}
+  .toc button{border-left:0;border-bottom:3px solid var(--line);white-space:nowrap;padding:8px 10px}
+  .table table{font-size:.9rem}.table th,.table td{padding:8px}
+}

@@ -1,6 +1,7 @@
 /* Eğitim: panel, odak modunda ders oynatıcısı, tek soruluk sınav ekranları, belge. */
 import { gsap } from 'gsap';
 import { S, T, $, esc, calm, cleanups, lang, t, talk, M, QUIZ_N, QUIZ_PASS, FINAL_N, FINAL_PASS, state, save, reset, cards, readCount, unlocked, allPassed, finalOk, progress, percent, nextStep, ring, shuffle } from '../kit.js';
+import { richText, minutes } from '../text.js';
 import { paint, download, prepareDownloads, loadFonts } from './certificate.js';
 
 /* ---------- panel ---------- */
@@ -10,12 +11,12 @@ S.view('egitim', main => {
   main.innerHTML = `
   <header class="dash">
     <div><h1 data-split>${T('Eğitim','Course')}</h1>
-      <p>${T(`Modülleri sırayla tamamlayın. Modül sınavında ${QUIZ_N} sorudan ${QUIZ_PASS}, finalde ${FINAL_N} sorudan ${FINAL_PASS} doğru gerekir. Yaklaşık 2 saat.`, `Complete the modules in order. You need ${QUIZ_PASS} of ${QUIZ_N} in each quiz and ${FINAL_PASS} of ${FINAL_N} in the final. About 2 hours.`)}</p>
+      <p>${T(`Modülleri sırayla tamamlayın. Modül sınavında ${QUIZ_N} sorudan ${QUIZ_PASS}, finalde ${FINAL_N} sorudan ${FINAL_PASS} doğru gerekir. Toplam ${M.reduce((n, m) => n + cards(m).length, 0)} ders, yaklaşık ${M.reduce((n, m) => n + minutes(cards(m)), 0)} dakika.`, `Complete the modules in order. You need ${QUIZ_PASS} of ${QUIZ_N} in each quiz and ${FINAL_PASS} of ${FINAL_N} in the final. ${M.reduce((n, m) => n + cards(m).length, 0)} lessons, about ${M.reduce((n, m) => n + minutes(cards(m)), 0)} minutes.`)}</p>
       <a class="btn solid big" href="#${n.href}">${n.label}: ${esc(n.title)}</a></div>
     ${ring(progress(), 180)}
   </header>
   <ol class="syllabus">
-    ${M.map((m, i) => row('egitim-' + m.id, unlocked(i), state.passed[m.id], i + 1, t(m.title), state.passed[m.id] ? T('Geçildi, yinelemek için açın','Passed, open to review') : unlocked(i) ? `${readCount(m)}/${cards(m).length} ${T('kart','cards')}` : T('Önceki modülü geçince açılır','Unlocks after the previous module'))).join('')}
+    ${M.map((m, i) => row('egitim-' + m.id, unlocked(i), state.passed[m.id], i + 1, t(m.title), state.passed[m.id] ? T('Geçildi, yinelemek için açın','Passed, open to review') : unlocked(i) ? `${cards(m).length} ${T('ders','lessons')}, ${minutes(cards(m))} ${T('dk','min')}, ${readCount(m)} ${T('okundu','read')}` : T('Önceki modülü geçince açılır','Unlocks after the previous module'))).join('')}
     ${row('egitim-final', allPassed(), finalOk(), M.length + 1, T('Final sınavı','Final exam'), finalOk() ? `${state.final.score}/${FINAL_N}` : `${FINAL_N} ${T('soru','questions')}`)}
     ${row('egitim-belge', finalOk(), false, M.length + 2, T('Tamamlama belgesi','Certificate of completion'), T('PNG olarak indirilir','Downloads as PNG'))}
   </ol>
@@ -88,9 +89,10 @@ M.forEach((m, mi) => S.view('egitim-' + m.id, main => {
   const card = () => {
     mode = 'lesson';
     const c = cs[at];
-    st.count.textContent = `${T('Kart','Card')} ${at + 1}/${cs.length}`;
+    st.count.textContent = `${T('Ders','Lesson')} ${at + 1}/${cs.length}`;
     st.segments(cs.length, at, isRead);
-    st.body.innerHTML = `<article class="card-slide c${at % 3}"><span class="big-num" aria-hidden="true">${at + 1}</span><h2 tabindex="-1">${esc(c[k])}</h2><p>${esc(c[2 + k])}</p></article>`;
+    st.body.innerHTML = `<div class="reader"><nav class="toc" aria-label="${T('Bu modülün dersleri','Lessons in this module')}"><ol>${cs.map((x, i) => `<li><button type="button" data-goto="${i}" class="${i === at ? 'at' : ''} ${isRead(i) ? 'read' : ''}" ${i === at ? 'aria-current="true"' : ''}>${esc(x[k])}</button></li>`).join('')}</ol></nav>
+      <article class="lesson-text c${at % 3}"><span class="big-num" aria-hidden="true">${at + 1}</span><h2 tabindex="-1">${esc(c[k])}</h2>${richText(c[2 + k])}</article></div>`;
     const last = at === cs.length - 1;
     st.nav.innerHTML = `<button type="button" class="btn" data-back ${at === 0 ? 'disabled' : ''}>${T('Önceki','Back')}</button><button type="button" class="btn solid" data-fwd>${last ? T('Okudum, sınava geç','Read, go to the quiz') : T('Okudum, sonraki','Read, next')}</button>`;
   };
@@ -101,7 +103,7 @@ M.forEach((m, mi) => S.view('egitim-' + m.id, main => {
     const talks = m.from.map(id => talk(id)).filter(Boolean);
     st.body.innerHTML = `<div class="result"><h2 tabindex="-1">${T('Sınav zamanı','Quiz time')}</h2><p>${T(`${QUIZ_N} soru. Geçmek için ${QUIZ_PASS} doğru; deneme sınırı yok.`, `${QUIZ_N} questions. ${QUIZ_PASS} correct to pass; unlimited attempts.`)}</p>
       <p class="more">${talks.map(x => `<a href="#sunum-${x.id}">${T('Slaytlar','Slides')}: ${esc(x.title[k])}</a>`).join('')}<a href="#arac-${m.tool}">${T('Uygulama aracı','Practice tool')}</a></p></div>`;
-    st.nav.innerHTML = `<button type="button" class="btn" data-review>${T('Kartlara dön','Back to the cards')}</button><button type="button" class="btn solid" data-quiz>${T('Sınava başla','Start the quiz')}</button>`;
+    st.nav.innerHTML = `<button type="button" class="btn" data-review>${T('Derslere dön','Back to the lessons')}</button><button type="button" class="btn solid" data-quiz>${T('Sınava başla','Start the quiz')}</button>`;
     st.enter(1);
   };
   const quiz = () => {
@@ -113,7 +115,7 @@ M.forEach((m, mi) => S.view('egitim-' + m.id, main => {
       const next = mi + 1 < M.length ? 'egitim-' + M[mi + 1].id : 'egitim-final';
       result(st, ok, score, QUIZ_N, ok ? T('Modülü geçtiniz','Module passed') : T('Bu kez olmadı','Not this time'),
         ok ? `<a class="btn" href="#egitim">${T('Panele dön','Back to the path')}</a><a class="btn solid" href="#${next}">${mi + 1 < M.length ? T('Sonraki modül','Next module') : T('Final sınavı','Final exam')}</a>`
-           : `<button type="button" class="btn" data-review>${T('Kartları yeniden oku','Reread the cards')}</button><button type="button" class="btn solid" data-quiz>${T('Yeniden dene','Try again')}</button>`);
+           : `<button type="button" class="btn" data-review>${T('Dersleri yeniden oku','Reread the lessons')}</button><button type="button" class="btn solid" data-quiz>${T('Yeniden dene','Try again')}</button>`);
     });
   };
   const forward = () => { state.read[`${m.id}:${at}`] = true; save(); if (at === cs.length - 1) intro(); else { at++; card(); st.enter(1); } };
@@ -122,7 +124,8 @@ M.forEach((m, mi) => S.view('egitim-' + m.id, main => {
     const b = e.target.closest('button');
     if (mode === 'quiz') return st.onClick(e);
     if (!b) return;
-    if ('fwd' in b.dataset) forward();
+    if (b.dataset.goto !== undefined) { at = +b.dataset.goto; card(); st.enter(1); }
+    else if ('fwd' in b.dataset) forward();
     else if ('back' in b.dataset) backward();
     else if ('review' in b.dataset) { at = 0; card(); st.enter(-1); }
     else if ('quiz' in b.dataset) quiz();
@@ -158,7 +161,7 @@ S.view('egitim-final', main => {
 /* ---------- belge ---------- */
 S.view('egitim-belge', main => {
   if (!finalOk() || !allPassed()) {
-    main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Belge','Certificate')}</h1><p>${T('Belge, sekiz modülü ve final sınavını geçince açılır.','The certificate unlocks after all eight modules and the final exam.')}</p><a class="btn solid big" href="#${nextStep().href}">${nextStep().label}</a></div>${ring(progress(), 180)}</header>`;
+    main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Belge','Certificate')}</h1><p>${T('Belge, tüm modülleri ve final sınavını geçince açılır.','The certificate unlocks after all modules and the final exam.')}</p><a class="btn solid big" href="#${nextStep().href}">${nextStep().label}</a></div>${ring(progress(), 180)}</header>`;
     return;
   }
   main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Belgeniz hazır','Your certificate')}</h1>

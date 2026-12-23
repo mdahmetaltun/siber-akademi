@@ -49,6 +49,16 @@ window.COURSE = [
   ['Cihaz bilgisayarları neden uzun süre yamasız kalabilir?','Why can instrument computers stay unpatched for long?','Üretici yazılımı yalnız eski sürümde çalıştığı için','Vendor software runs only on the old version','Elektriği az kullandıkları için','They use little power','Hiç açılmadıkları için','They are never switched on'],
   ['Üniversite laboratuvarlarını hedef yapan nedir?','What makes university labs targets?','Açıklık, değerli veri, dağınık yönetim ve güven kültürü','Openness, valuable data, scattered management and trust','Yalnız büyük bina olmaları','Only their large buildings','Hiç veri üretmemeleri','Producing no data'],
   ['İçeriden tehdit neden farklıdır?','Why is the insider threat different?','Kişinin zaten yetkili erişimi vardır','The person already has authorised access','Her zaman bot kullanır','It always uses bots','Yalnız dışarıdan gelir','It only comes from outside']]},
+{id:'mfa', from:['mfa'], tool:'oltalama',
+ title:['Çok faktörlü doğrulama','Multi-factor authentication'],
+ cards:[],
+ q:[
+  ['Hangisi iki ayrı faktör sayılır?','Which counts as two different factors?','Parola ve güvenlik anahtarı','Password and security key','Parola ve güvenlik sorusu','Password and security question','İki farklı parola','Two different passwords'],
+  ['Oltalamaya dayanıklı yöntem hangisi?','Which method is phishing-resistant?','Geçiş anahtarı','Passkey','SMS kodu','SMS code','Uygulamadaki 6 haneli kod','6-digit app code'],
+  ['Güvenlik anahtarı sahte sitede neden çalışmaz?','Why does a security key fail on a fake site?','Yalnız kayıtlı alan adına imza attığı için','It signs only for the registered domain','İnternete bağlı olmadığı için','It is not online','Parolayı ezberlediği için','It memorises the password'],
+  ['Gece beklemediğiniz bir onay bildirimi geldi. Ne yaparsınız?','An unexpected approval prompt arrives at night. You…','Reddeder, parolayı değiştirir, bildiririm','Reject, change the password, report','Durması için onaylarım','Approve to make it stop','Görmezden gelirim','Ignore it'],
+  ['Kurtarma kodları nerede saklanmalı?','Where should recovery codes be kept?','Kâğıtta, kilitli bir yerde','On paper, locked away','E-posta kutusunda','In your email','Masaüstünde bir dosyada','In a file on the desktop'],
+  ['MFA’nın kurulduğu nasıl doğrulanır?','How do you confirm MFA works?','Çıkış yapıp girince ikinci faktör istenir','Sign out and in: a second factor is asked','Uygulamanın simgesine bakılır','Look at the app icon','Parola değiştirilir','Change the password']]},
 {id:'isbirligi', from:['isbirligi'], tool:'isbirligi',
  title:['Araştırma güvenliği ve işbirliği','Research security and collaboration'],
  cards:[

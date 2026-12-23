@@ -13,7 +13,7 @@ S.view('home', main => {
     <div class="hero-main">
       <p class="hero-place">${T('Sivas Cumhuriyet Üniversitesi, açık eğitim','Sivas Cumhuriyet University, open course')}</p>
       <h1 aria-label="${words.join('')}">${words.map((w, i) => `<span class="w${i}" data-split aria-hidden="true">${w}</span>`).join('')}</h1>
-      <p class="hero-lead">${T('Laboratuvarınızdaki numuneyi, veriyi ve cihazı korumayı sekiz kısa modülde öğrenin, sınavı geçin, belgenizi alın.','Learn to protect samples, data and instruments in your laboratory in eight short modules, pass the exam and get your certificate.')}</p>
+      <p class="hero-lead">${T('Laboratuvarınızdaki numuneyi, veriyi ve cihazı korumayı dokuz modülde öğrenin, sınavı geçin, belgenizi alın.','Learn to protect samples, data and instruments in your laboratory in nine modules, pass the exam and get your certificate.')}</p>
     </div>
     <a class="continue" href="#${n.href}">
       ${ring(progress(), 110)}
@@ -22,7 +22,7 @@ S.view('home', main => {
   </section>
 
   <section class="journey">
-    <header class="sec-head"><h2 data-rise>${T('Sekiz modül, bir belge','Eight modules, one certificate')}</h2></header>
+    <header class="sec-head"><h2 data-rise>${T('Dokuz modül, bir belge','Nine modules, one certificate')}</h2></header>
     <div class="track-wrap"><ol class="track">
       ${M.map((m, i) => `<li class="${state.passed[m.id] ? 'done' : unlocked(i) ? 'open' : 'locked'} c${i % 3}">
         <a href="#${unlocked(i) ? 'egitim-' + m.id : 'egitim'}"><span class="num">${i + 1}</span><h3>${esc(t(m.title))}</h3>

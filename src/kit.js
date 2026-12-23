@@ -19,7 +19,7 @@ const fresh = () => ({ read: {}, passed: {}, final: null, name: '' });
 export const state = Object.assign(fresh(), S.load('course', {}));
 export const save = () => { S.save('course', state); S.sideProgress?.(); };
 export const reset = () => { Object.assign(state, fresh()); save(); };
-export const cards = m => m.from.flatMap(id => talk(id)?.points || []).concat(m.cards);
+export const cards = m => window.LESSONS[m.id];
 export const readCount = m => cards(m).filter((_, i) => state.read[`${m.id}:${i}`]).length;
 export const unlocked = i => i === 0 || !!state.passed[M[i - 1].id];
 export const allPassed = () => M.every(m => state.passed[m.id]);

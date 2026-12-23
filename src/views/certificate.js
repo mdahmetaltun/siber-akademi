@@ -33,7 +33,7 @@ export function paint(cv){
     g.fillStyle = '#e03e24'; g.fillRect(X, 540, 300, 10);
     line(t(['“Laboratuvar Siber Biyogüvenliği” çevrim içi öz-öğrenme programını tamamlamıştır.','has completed the online self-study programme “Laboratory Cyberbiosecurity”.']), 620, 36, 400, b);
     line(t(['Tamamlanan modüller','Modules completed']), 700, 30, 700, b);
-    M.forEach((m,n) => { g.font = `400 27px ${b}`; g.fillStyle = '#2a1a14'; g.fillText(`${n+1}. ${t(m.title)}`, X + (n > 3 ? 700 : 0), 752 + (n % 4)*46, 680); });
+    M.forEach((m,n) => { g.font = `400 27px ${b}`; g.fillStyle = '#2a1a14'; const half = Math.ceil(M.length / 2); g.fillText(`${n+1}. ${t(m.title)}`, X + (n >= half ? 700 : 0), 752 + (n % half)*46, 680); });
     line(t([`Final sınavı: ${state.final.score}/${FINAL_N}. Modül sınavı geçme ölçütü ${QUIZ_PASS}/${QUIZ_N}. Tarih: ${state.final.date}.`, `Final exam: ${state.final.score}/${FINAL_N}. Module pass mark ${QUIZ_PASS}/${QUIZ_N}. Date: ${state.final.date}.`]), 990, 30, 400, b);
     line('Prof. Dr. Ahmet Altun', 1120, 36, 700, b);
     line(t(['Proje yürütücüsü','Project lead']), 1164, 28, 400, b);
