@@ -106,4 +106,5 @@ window.COURSE = [
   ['Biri oltalama bağlantısına tıkladıysa?','Someone clicked a phishing link. Now?','Hemen bildirmesi desteklenir','Support them to report at once','Suçlanır','Blame them','Sessiz kalınır','Stay quiet']]}
 ];
 /* Yeniden yazılan modüllerin gerekçeli soruları (ders-*.js) buraya eklenir. */
+window.LESSONS = {};
 window.QUIZ = {};

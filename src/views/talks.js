@@ -19,7 +19,8 @@ S.view('sunumlar', main => {
 extras().concat(sessions(), others()).forEach(x => S.view('sunum-' + x.id, main => show(main, x.id)));
 
 /* Sunumla aynı konudaki ders metinleri */
-const lessonsFor = x => window.LESSONS[{ oltalama: 'korunma', 'corum-csf': 'csf', 'corum-helixlab': 'csf', 'corum-altyapi': 'olay' }[x.id] || x.id] || [];
+const moduleFor = x => window.COURSE.concat(window.EXPERT).find(m => m.id === ({ oltalama: 'korunma', 'corum-csf': 'csf', 'corum-helixlab': 'csf', 'corum-altyapi': 'olay' }[x.id] || x.id));
+const lessonsFor = x => window.LESSONS[moduleFor(x)?.id] || [];
 
 function show(main, id){
   const x = talk(id), k = lang();
@@ -30,7 +31,7 @@ function show(main, id){
     ${src ? `<div class="deck"><iframe src="${src}" title="${esc(x.title[k])}" allowfullscreen></iframe></div><p class="deck-actions"><button type="button" class="btn solid" id="full">${T('Tam ekran sun','Present full screen')}</button>
       ${alternatives(x).map(([d, l]) => `<button type="button" class="btn" data-deck="${d}">${esc(t(l))}</button>`).join('')}${isSummary(x) && !original(x) ? `<span>${T('Konuşmacının sunumundan hazırlanan özet.','A summary prepared from the speaker’s talk.')}</span>` : ''}${!isSummary(x) && !Array.isArray(x.full) && (x.en ? !k : k) ? `<span>${x.en ? 'Slaytlar İngilizcedir.' : 'These slides are in Turkish.'}</span>` : ''}</p>`
       : `<p class="empty">${T('Bu oturumun slaytları henüz hazır değil.','The slides for this session are not ready yet.')}</p>`}
-    ${lessonsFor(x).length ? `<section class="notes-list"><h2>${T('Ders notları','Lecture notes')}</h2>${lessonsFor(x).map((l, n) => `<details ${n ? '' : 'open'}><summary>${esc(l[k])}</summary><div class="lesson-text">${richText(l[2 + k])}</div></details>`).join('')}</section>` : x.points.length ? `<ol class="points">${x.points.map(p => `<li data-rise><h3>${esc(p[k])}</h3><p>${esc(p[2 + k])}</p></li>`).join('')}</ol>` : ''}
+    ${lessonsFor(x).length ? `<section class="notes-list"><h2>${T('Bu konudaki ders metni','The lesson on this topic')}</h2><p>${T('Sunumdan ve belirtilen kaynaklardan geliştirilmiş eğitim metnidir; konuşmacının kendi metni değildir.','A course text developed from the talk and the sources given; it is not the speaker’s own text.')} <a href="#egitim-${moduleFor(x).id}">${T('Uygulamalarıyla modülde aç','Open in the module, with exercises')}</a></p>${lessonsFor(x).map((l, n) => `<details ${n ? '' : 'open'}><summary>${esc(l[k])}</summary><div class="lesson-text">${richText(l[2 + k])}</div></details>`).join('')}</section>` : x.points.length ? `<ol class="points">${x.points.map(p => `<li data-rise><h3>${esc(p[k])}</h3><p>${esc(p[2 + k])}</p></li>`).join('')}</ol>` : ''}
     ${x.ask ? `<blockquote data-rise>${esc(x.ask[k])}</blockquote>` : ''}
     <nav class="pager">${prev ? `<a href="#sunum-${prev.id}"><small>${T('Önceki','Previous')}</small>${esc(prev.title[k])}</a>` : '<span></span>'}${next ? `<a href="#sunum-${next.id}"><small>${T('Sonraki','Next')}</small>${esc(next.title[k])}</a>` : '<span></span>'}</nav>`;
   const frame = $('iframe', main);

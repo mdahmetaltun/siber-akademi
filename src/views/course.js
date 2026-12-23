@@ -7,11 +7,11 @@ import { paint, download, prepareDownloads, loadFonts } from './certificate.js';
 
 const ABOUT = {
   temeller: ['Biyogüvenlik, biyoemniyet ve siber risk nerede kesişir.','Where biosafety, biosecurity and cyber risk meet.'],
-  bilgi: ['Cihaz bilgisayarları, ağ, hesaplar ve ilk bir saatte yapılacaklar.','Instrument PCs, networks, accounts and what to do in the first hour.'],
+  bilgi: ['Cihaz bilgisayarları, saldırı yolları, veri sınıfları ve ilk 15 dakika.', 'Instrument computers, attack routes, data classes and the first 15 minutes.'],
   korunma: ['Sahte iletiyi tanımak, bildirmek ve denenmiş yedek kurmak.','Spotting and reporting fake messages, and keeping tested backups.'],
   mfa: ['İkinci faktör türleri, donanım anahtarı ve kurulum.','Types of second factor, hardware keys and set-up.'],
   varlik: ['Neyiniz olduğunu listelemek, sahibini yazmak ve riski sıralamak.','Listing what you have, naming owners and ranking risk.'],
-  hirsizlik: ['Araştırma nasıl çalınır; gerçek vakalar ve altı kontrol.','How research is stolen; real cases and six controls.'],
+  hirsizlik: ['Gerçek vakalar, içeriden risk, tedarikçi erişimi ve sızıntıyı fark etmek.', 'Real cases, insider risk, vendor access and noticing a leak.'],
   isbirligi: ['Ortağı tanımak, veri paylaşımı, fikri mülkiyet ve anlaşmalar.','Knowing your partner, data sharing, IP and agreements.'],
   butunluk: ['Ham veriden yayına izlenebilir ve dürüst kayıt.','Traceable, honest records from raw data to publication.'],
   yz: ['Yapay zekâ çıktısını doğrulamak, veriyi korumak, çift kullanım.','Checking AI output, protecting data, dual use.']
