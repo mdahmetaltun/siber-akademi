@@ -1,0 +1,41 @@
+import { S, T, $, esc, t, lang, sessions, extras, talk, who, deck, cover } from '../kit.js';
+
+const tile = x => {
+  const img = cover(x);
+  return `<a class="talk ${x.pending ? 'pending' : ''}" href="#sunum-${x.id}">${img ? `<img src="${img}" alt="" loading="lazy" width="640" height="360">` : `<span class="noimg">${T('Hazırlanıyor','In preparation')}</span>`}<strong>${esc(x.title[lang()])}</strong><span>${esc(who(x))}</span></a>`;
+};
+
+S.view('sunumlar', main => {
+  const group = (title, list) => `<section class="shelf"><header class="sec-head"><h2 data-rise>${title}</h2></header><div class="gallery">${list.map(tile).join('')}</div></section>`;
+  main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Sunumlar','Talks')}</h1><p>${T('Her sunum tarayıcıda izlenir. Ok tuşlarıyla ilerleyin, F ile tam ekran açın.','Every talk plays in the browser. Use the arrow keys, press F for full screen.')}</p></div></header>
+    ${group(T('16 Kasım, birinci gün','16 November, day one'), sessions().filter(x => x.day === 1))}
+    ${group(T('17 Kasım, ikinci gün','17 November, day two'), sessions().filter(x => x.day === 2))}
+    ${group(T('Ek sunumlar','Supplementary talks'), extras())}`;
+});
+
+extras().concat(sessions()).forEach(x => S.view('sunum-' + x.id, main => show(main, x.id)));
+
+function show(main, id){
+  const x = talk(id), k = lang();
+  const list = sessions().some(s => s.id === id) ? sessions() : extras();
+  const i = list.findIndex(s => s.id === id), prev = list[i - 1], next = list[i + 1];
+  const src = deck(x);
+  main.innerHTML = `<header class="talk-head"><a href="#sunumlar">${T('Tüm sunumlar','All talks')}</a><h1 data-split>${esc(x.title[k])}</h1><p><b>${esc(who(x))}</b></p><p>${esc(x.lead[k])}</p></header>
+    ${src ? `<div class="deck"><iframe src="${src}" title="${esc(x.title[k])}" allowfullscreen></iframe></div><p class="deck-actions"><button type="button" class="btn solid" id="full">${T('Tam ekran sun','Present full screen')}</button>
+      ${x.points.length && x.full ? `<button type="button" class="btn" id="swap">${T('Oturumun tam slaytları (Türkçe)','Full session slides (Turkish)')}</button>` : ''}${!x.points.length && k ? '<span>These slides are in Turkish.</span>' : ''}</p>`
+      : `<p class="empty">${T('Bu oturumun slaytları henüz hazır değil.','The slides for this session are not ready yet.')}</p>`}
+    ${x.points.length ? `<ol class="points">${x.points.map(p => `<li data-rise><h3>${esc(p[k])}</h3><p>${esc(p[2 + k])}</p></li>`).join('')}</ol>` : ''}
+    ${x.ask ? `<blockquote data-rise>${esc(x.ask[k])}</blockquote>` : ''}
+    <nav class="pager">${prev ? `<a href="#sunum-${prev.id}"><small>${T('Önceki','Previous')}</small>${esc(prev.title[k])}</a>` : '<span></span>'}${next ? `<a href="#sunum-${next.id}"><small>${T('Sonraki','Next')}</small>${esc(next.title[k])}</a>` : '<span></span>'}</nav>`;
+  const frame = $('iframe', main);
+  if (frame) $('#full', main).onclick = () => { Promise.resolve(frame.requestFullscreen?.()).catch(() => {}); frame.focus(); };
+  const swap = $('#swap', main);
+  if (swap) swap.onclick = () => { frame.src = `sunumlar/${x.full}/index.html`; swap.remove(); frame.focus(); };
+}
+
+S.view('hakkinda', main => {
+  main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Proje hakkında','About the project')}</h1></div></header><section class="prose">
+    <p>${T('Sivas Cumhuriyet Üniversitesi’nde yürütülen Laboratuvar Siber Biyogüvenlik Projesi, Health Security Partners’ın hedefli uygulama hibesiyle desteklendi. 16–17 Kasım 2026’da Sivas’ta iki günlük bir çalıştay düzenlendi. Proje yürütücüsü Prof. Dr. Ahmet Altun’dur.','The Laboratory Cyberbiosecurity Project at Sivas Cumhuriyet University was supported by a targeted implementation grant from Health Security Partners. A two-day workshop was held in Sivas on 16–17 November 2026. The project lead is Prof. Dr. Ahmet Altun.')}</p>
+    <h2>${T('İçerik','Content')}</h2><p>${T('Özet slaytlar konuşmacıların sunumlarından uyarlandı; çeviriler, ek sunumlar ve sınav soruları taslaktır. Değerlendirme aracı NIST CSF 2.0 alt kategorilerini kullanır. 0–4 ölçeği bu projenindir, NIST’in değildir.','Summary slides were adapted from the speakers’ talks; translations, supplementary talks and quiz questions are drafts. The assessment uses NIST CSF 2.0 subcategories. The 0–4 scale is this project’s own, not NIST’s.')}</p>
+    <h2>${T('Gizlilik','Privacy')}</h2><p>${T('İlerlemeniz ve yanıtlarınız yalnız kendi tarayıcınızda saklanır.','Your progress and answers are stored only in your own browser.')}</p></section>`;
+});

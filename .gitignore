@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+scripts/build.py
+scripts/content.py
+scripts/extras.py
+__pycache__
