@@ -352,3 +352,10 @@ kbd{border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:.8rem
   .toc button{border-left:0;border-bottom:3px solid var(--line);white-space:nowrap;padding:8px 10px}
   .table table{font-size:.9rem}.table th,.table td{padding:8px}
 }
+
+.check-q{border:2px solid var(--line);border-radius:14px;padding:4px 18px;margin:12px 0;background:var(--card)}
+.check-q[open]{border-color:var(--lichen)}
+.check-q summary{cursor:pointer;font:700 1.08rem/1.4 var(--display);padding:12px 0}
+.check-q p{margin:0 0 14px}
+.film{margin:24px 0}.film video{width:100%;border-radius:var(--r);background:#000;aspect-ratio:16/9}
+.film figcaption{font-size:.9rem;color:var(--ink-soft);margin-top:8px}

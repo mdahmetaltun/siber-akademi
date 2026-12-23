@@ -11,6 +11,14 @@ export function richText(src){
       return `<div class="table"><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
     if (lines[0].startsWith('- ')) return `<ul>${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+    if (lines[0].startsWith('? ')) {
+      const [q, ...rest] = block.slice(2).split(' :: ');
+      return `<details class="check-q"><summary>${inline(q)}</summary><p>${inline(rest.join(' :: '))}</p></details>`;
+    }
+    if (lines[0].startsWith('!video ')) {
+      const [name, caption] = block.slice(7).split('|');
+      return `<figure class="film"><video src="sunumlar/_media/${esc(name)}.mp4" controls muted playsinline preload="metadata"></video><figcaption>${inline(caption)}</figcaption></figure>`;
+    }
     if (lines[0].startsWith('> ')) {
       const [title, ...rest] = block.slice(2).split(' :: ');
       return `<aside class="case"><b>${inline(title)}</b><p>${inline(rest.join(' :: '))}</p></aside>`;
