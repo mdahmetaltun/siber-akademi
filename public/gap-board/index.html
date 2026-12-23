@@ -1,0 +1,216 @@
+<title>Helikon Gap Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a facilitator console — timer band on top, group tabs, then the worksheet (clues | domains) and a cross-group summary. */
+:root{
+  --bg:#FFFAF3; --surface:#FFFFFF; --sunk:#FFF0E2; --line:#EFE3D3; --fg:#22180C; --fg2:#4F3F2C; --mute:#6E5D48;
+  --accent:#E2560A; --accent-ink:#A84300; --sky:#00679A; --sky-bg:#E2F4FD; --target:#1A7F4B;
+  --crit:#B42318; --crit-bg:#FDE7E5; --high:#9A5B00; --high-bg:#FFF1D6; --med:#3D5A6E; --med-bg:#E8EEF2;
+  --band:#16110A; --band-fg:#FFF6EA; --band-mute:#DCCBB0; --hot:#FFD60A;
+  --f-display:'Source Serif 4',Georgia,serif; --f-body:'IBM Plex Sans',Arial,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#16110A; --surface:#211910; --sunk:#2A2015; --line:#3B2E1F; --fg:#FFF6EA; --fg2:#E5D6BF; --mute:#BFAB8E;
+  --accent:#FF7A2E; --accent-ink:#FFA45C; --sky:#5CC8FF; --sky-bg:#0D2A3A; --target:#4CD38A;
+  --crit:#FF8A80; --crit-bg:#3A1512; --high:#FFC861; --high-bg:#33240A; --med:#A9C3D6; --med-bg:#1C2830;
+  --band:#0D0905; --band-fg:#FFF6EA; --band-mute:#DCCBB0; --hot:#FFD60A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#16110A; --surface:#211910; --sunk:#2A2015; --line:#3B2E1F; --fg:#FFF6EA; --fg2:#E5D6BF; --mute:#BFAB8E;
+  --accent:#FF7A2E; --accent-ink:#FFA45C; --sky:#5CC8FF; --sky-bg:#0D2A3A; --target:#4CD38A;
+  --crit:#FF8A80; --crit-bg:#3A1512; --high:#FFC861; --high-bg:#33240A; --med:#A9C3D6; --med-bg:#1C2830;
+  --band:#0D0905; --band-fg:#FFF6EA; --band-mute:#DCCBB0; --hot:#FFD60A; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--band)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:var(--band-fg);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding-block:12px}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand b{font-family:var(--f-display);font-size:22px;font-weight:700;letter-spacing:.2px}
+.brand span{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--band-mute)}
+.timer{display:flex;align-items:center;gap:12px;margin-left:auto;flex-wrap:wrap}
+.clock{font-family:var(--f-mono);font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--hot);min-width:5ch;text-align:right}
+.phase{display:flex;flex-direction:column;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--band-mute);min-width:150px}
+.phase strong{font-size:15px;letter-spacing:0;text-transform:none;color:var(--band-fg);font-weight:600}
+.track{display:flex;gap:3px;width:100%;order:9}
+.track i{display:block;height:6px;border-radius:3px;background:#3B2E1F;position:relative;overflow:hidden}
+.track i b{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.band button{background:transparent;color:var(--band-fg);border-color:#4A3A27}
+.band button.go{background:var(--accent);border-color:var(--accent);color:#16110A}
+nav.groups{display:flex;gap:6px;flex-wrap:wrap;padding-block:16px 8px}
+nav.groups button{border-radius:999px;padding:8px 16px}
+nav.groups button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+nav.groups .tag{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--accent-ink);margin-left:6px}
+nav.groups button[aria-pressed="true"] .tag{color:var(--hot)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;padding-block:8px 24px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+section.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h2{font-family:var(--f-display);font-size:21px;margin:0;text-wrap:balance}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent-ink)}
+.hint{font-size:13px;color:var(--mute)}
+.clues{display:flex;flex-direction:column;gap:6px}
+.clue{display:grid;grid-template-columns:42px minmax(0,1fr);gap:4px 10px;padding:10px;border-radius:10px;background:var(--sunk);border-left:5px solid transparent}
+.clue[data-sev="Crit"]{border-left-color:var(--crit)} .clue[data-sev="High"]{border-left-color:var(--high)} .clue[data-sev="Med"]{border-left-color:var(--med)}
+.clue code{font-family:var(--f-mono);font-weight:600;color:var(--accent-ink);font-size:13px;padding-top:2px}
+.clue p{margin:0;font-size:14px;color:var(--fg2)}
+.clue .ctl{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+select,input,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+select{font-size:13px}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th{text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);font-weight:600;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.dname{font-weight:600} .dname small{display:block;font-family:var(--f-mono);font-weight:500;color:var(--mute);font-size:12px}
+.bar{position:relative;height:10px;width:96px;border-radius:5px;background:var(--sunk)}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--accent)}
+.bar i{position:absolute;top:-4px;width:3px;height:18px;border-radius:2px;background:var(--target)}
+.prio{display:inline-block;min-width:2.4em;padding:2px 8px;border-radius:999px;font-family:var(--f-mono);font-weight:600;text-align:center}
+.p-hi{background:var(--crit-bg);color:var(--crit)} .p-md{background:var(--high-bg);color:var(--high)} .p-lo{background:var(--med-bg);color:var(--med)}
+.top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media (max-width:700px){.top3{grid-template-columns:1fr}}
+.pick{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.pick .rank{font-family:var(--f-display);font-size:26px;font-weight:700;color:var(--accent)}
+.pick h3{margin:0;font-size:15px}
+.pick .quad{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:999px;align-self:flex-start}
+.q-quick{background:var(--sky-bg);color:var(--sky)} .q-major{background:var(--high-bg);color:var(--high)} .q-fill{background:var(--med-bg);color:var(--med)} .q-later{background:var(--sunk);color:var(--mute)}
+.pick textarea,.pick input{width:100%;font-size:14px}
+.pick textarea{min-height:56px;resize:vertical}
+.empty{color:var(--mute);font-size:14px;padding:12px;border:1px dashed var(--line);border-radius:12px}
+.summary{margin-block:4px 32px}
+.heat td.cell{text-align:center;font-family:var(--f-mono);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{font-size:13px;color:var(--mute);min-height:1.2em}
+footer{color:var(--mute);font-size:13px;padding-block:0 32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div class="brand"><b>Helikon Gap Board</b><span>Cyberbiosecurity workshop · Vulnerabilities &amp; gaps</span></div>
+    <div class="timer" aria-live="polite">
+      <div class="phase"><span id="phaseStep">Ready</span><strong id="phaseName">Group work · 23 min</strong></div>
+      <div class="clock" id="clock">23:00</div>
+      <button class="go" id="startBtn" type="button">Start</button>
+      <button id="nextBtn" type="button">Next phase</button>
+      <button id="resetBtn" type="button">Reset</button>
+    </div>
+    <div class="track" id="track" aria-hidden="true"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="groups" id="groups" aria-label="Groups"></nav>
+  <div class="grid">
+    <section class="panel" aria-labelledby="h-clues">
+      <div class="ph"><div><div class="eyebrow">Step 1 · 6 min</div><h2 id="h-clues">Sort the twelve clues</h2></div><span class="hint" id="clueCount"></span></div>
+      <div class="clues" id="clues"></div>
+    </section>
+    <section class="panel" aria-labelledby="h-dom">
+      <div class="ph"><div><div class="eyebrow">Steps 2–3 · 17 min</div><h2 id="h-dom">Score and rank six domains</h2></div><span class="hint">0 absent · 1 ad hoc · 2 defined · 3 managed</span></div>
+      <div class="table"><table>
+        <thead><tr><th scope="col">Domain</th><th scope="col">Current</th><th scope="col">Target</th><th scope="col">Impact</th><th scope="col">Effort</th><th scope="col">Gap</th><th scope="col">Priority</th></tr></thead>
+        <tbody id="domRows"></tbody>
+      </table></div>
+      <div class="top3" id="top3"></div>
+      <div class="row" style="margin-top:14px">
+        <button type="button" id="copyBtn">Copy group summary</button>
+        <button type="button" id="clearBtn">Clear this group</button>
+        <span class="status" id="status" role="status"></span>
+      </div>
+    </section>
+  </div>
+  <section class="panel summary" aria-labelledby="h-sum">
+    <div class="ph"><div><div class="eyebrow">Report-out · 10 min</div><h2 id="h-sum">All groups at a glance</h2></div><span class="hint">Priority = gap × impact · ★ = in that group’s top three</span></div>
+    <div class="table"><table class="heat"><thead id="sumHead"></thead><tbody id="sumBody"></tbody></table></div>
+    <div class="legend"><span style="--c:var(--crit-bg)">priority 6–9</span><span style="--c:var(--high-bg)">3–5</span><span style="--c:var(--med-bg)">1–2</span></div>
+  </section>
+  <footer>Helikon is a fictional biological research laboratory for the HSP Cyberbiosecurity Workshop. The Example tab holds illustrative scores. Entries stay in this browser only.</footer>
+</main>
+
+<script>
+(function(){
+const DOM=[["IAM","Identity & access","PR.AA"],["DATA","Data protection","PR.DS"],["3RD","Third-party access","GV.SC"],["MON","Monitoring","DE.CM"],["BKP","Backups & recovery","RC.RP"],["IR","Incident readiness","RS.MA"]];
+const CLUES=["Former PhD student’s LIMS and VPN accounts still active five months after graduating", "One shared lab login (and no MFA) gives admin access to the genome-analysis server for 41 people", "Clinical sample sheets with patient identifiers reach partners by personal e-mail and USB stick", "Genomic data linked to patients sits unlabelled on an open shared drive", "Sequencing service provider keeps a permanent remote desktop to the analysis server", "Partner university shares datasets through a public cloud link", "Logs kept 14 days; sequencer and mass-spectrometer PCs are not logged at all", "No alert when someone bulk-downloads the sequence data store or the LIMS", "Raw sequence data is backed up nightly to a NAS on the same domain", "Nobody has ever restored the LIMS and sample inventory from backup", "Incident plan from 2021 names no owner for SGB, KVKK or ethics-board and sponsor notice", "Researchers get ‘collaboration’ e-mails with datasets and macro files to open; no easy way to report them"];
+const PHASES=[["Step 1","Classify the clues",6],["Step 2","Score current and target",10],["Step 3","Rank and choose three",7],["Report-out","90 seconds per group",10]];
+const GROUPS=["Example","Group 1","Group 2","Group 3","Group 4","Group 5","Group 6"];
+const KEY="helikon-gap-board-v1";
+function blankGroup(){return{clues:CLUES.map(()=>({d:"",s:""})),dom:DOM.map(()=>({c:"",t:"",i:"",e:""})),fix:{},owner:{}}}
+function example(){const g=blankGroup();
+  const map=[["IAM","High"],["IAM","Crit"],["DATA","High"],["DATA","Crit"],["3RD","Crit"],["3RD","High"],["MON","High"],["MON","High"],["BKP","High"],["BKP","Med"],["IR","High"],["IR","High"]];
+  g.clues=map.map(([d,s])=>({d,s}));
+  const sc=[[1,3,3,1],[1,3,3,3],[0,2,3,1],[1,3,2,3],[2,3,2,1],[1,3,2,1]];
+  g.dom=sc.map(([c,t,i,e])=>({c:String(c),t:String(t),i:String(i),e:String(e)}));
+  g.fix={IAM:"Personal accounts and MFA on LIMS, VPN and analysis servers; disable leavers within 24 h",DATA:"Label patient-linked data; share only de-identified sets through a logged workflow","3RD":"Replace the permanent RDP with a time-bound jump host"};
+  g.owner={IAM:"CISO",DATA:"Lab IT lead","3RD":"CISO + procurement"};return g}
+let state={active:0,groups:GROUPS.map((_,k)=>k===0?example():blankGroup()),timer:{phase:0,left:PHASES[0][2]*60,running:false,started:false}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.groups&&s.groups.length===GROUPS.length){state=s;state.timer.running=false}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function calc(g){return DOM.map(([code,name,csf],k)=>{const r=g.dom[k];const c=r.c===""?null:+r.c,t=r.t===""?null:+r.t,i=r.i===""?null:+r.i,e=r.e===""?null:+r.e;
+  const gap=(c!==null&&t!==null)?Math.max(0,t-c):null;const p=(gap!==null&&i!==null)?gap*i:null;
+  let q=null;if(p!==null&&e!==null){const hi=p>=4,easy=e<=2;q=hi&&easy?"quick":hi?"major":easy?"fill":"later"}
+  return{code,name,csf,c,t,i,e,gap,p,q}})}
+function top3(g){return calc(g).filter(r=>r.p!==null&&r.p>0).sort((a,b)=>b.p-a.p||(a.e??9)-(b.e??9)).slice(0,3)}
+const QL={quick:["Quick win","q-quick"],major:["Major project","q-major"],fill:["Fill-in","q-fill"],later:["Later","q-later"]};
+function pcls(p){return p>=6?"p-hi":p>=3?"p-md":"p-lo"}
+function opts(vals,cur,ph){return `<option value="">${ph}</option>`+vals.map(v=>`<option value="${v}"${String(cur)===String(v)?" selected":""}>${v}</option>`).join("")}
+function renderGroups(){$("groups").innerHTML=GROUPS.map((n,k)=>`<button type="button" id="grp-${k}" aria-pressed="${k===state.active}" data-g="${k}">${n}${k===0?'<span class="tag">illustrative</span>':""}</button>`).join("")}
+function renderClues(){const g=state.groups[state.active];
+  $("clues").innerHTML=CLUES.map((t,k)=>{const c=g.clues[k];return `<div class="clue" data-sev="${c.s}"><code>C${String(k+1).padStart(2,"0")}</code><p>${esc(t)}</p><div class="ctl">
+    <label class="hint" for="cd-${k}" style="position:absolute;left:-9999px">Domain for clue ${k+1}</label><select id="cd-${k}" data-clue="${k}" data-f="d">${opts(DOM.map(d=>d[0]),c.d,"Domain…")}</select>
+    <label class="hint" for="cs-${k}" style="position:absolute;left:-9999px">Severity for clue ${k+1}</label><select id="cs-${k}" data-clue="${k}" data-f="s">${opts(["Crit","High","Med"],c.s,"Severity…")}</select></div></div>`}).join("");
+  const n=g.clues.filter(c=>c.d&&c.s).length;$("clueCount").textContent=`${n} of 12 placed`}
+function renderDomains(){const g=state.groups[state.active];const rows=calc(g);
+  $("domRows").innerHTML=rows.map((r,k)=>{const src=g.dom[k];const sel=(f,vals,lab)=>`<select id="d${f}-${k}" aria-label="${lab} for ${esc(r.name)}" data-dom="${k}" data-f="${f}">${opts(vals,src[f],"–")}</select>`;
+    const clueN=g.clues.filter(c=>c.d===r.code).length;
+    return `<tr><td class="dname">${esc(r.name)}<small>${r.code} · ${r.csf}${clueN?` · ${clueN} clue${clueN>1?"s":""}`:""}</small></td>
+    <td>${sel("c",[0,1,2,3],"Current level")}</td><td>${sel("t",[0,1,2,3],"Target level")}</td><td>${sel("i",[1,2,3],"Impact")}</td><td>${sel("e",[1,2,3],"Effort")}</td>
+    <td class="num"><div class="bar" title="current vs target">${r.c!==null?`<b style="width:${r.c/3*100}%"></b>`:""}${r.t!==null?`<i style="left:calc(${r.t/3*100}% - 2px)"></i>`:""}</div>${r.gap!==null?r.gap:"–"}</td>
+    <td class="num">${r.p!==null?`<span class="prio ${pcls(r.p)}">${r.p}</span>`:"–"}</td></tr>`}).join("");
+  const t=top3(g);
+  $("top3").innerHTML=t.length?t.map((r,k)=>{const q=r.q?QL[r.q]:null;return `<div class="pick"><div class="row" style="justify-content:space-between"><span class="rank">${k+1}</span>${q?`<span class="quad ${q[1]}">${q[0]}</span>`:'<span class="hint">set effort</span>'}</div>
+    <h3>${esc(r.name)} <span class="hint">· priority ${r.p}</span></h3>
+    <label class="hint" for="fx-${r.code}">Top fix</label><textarea id="fx-${r.code}" data-fix="${r.code}" placeholder="What starts on Monday?">${esc(g.fix[r.code]||"")}</textarea>
+    <label class="hint" for="ow-${r.code}">Owner</label><input id="ow-${r.code}" data-owner="${r.code}" placeholder="A name or a role" value="${esc(g.owner[r.code]||"")}"></div>`}).join(""):
+    `<div class="empty" style="grid-column:1/-1">Score current, target and impact for each domain; the three highest priorities appear here with space for a fix and an owner.</div>`;
+  const qw=t.some(r=>r.q==="quick");$("status").textContent=t.length===3&&!qw?"Rule: at least one of the three should be a quick win.":""}
+function renderSummary(){$("sumHead").innerHTML=`<tr><th scope="col">Domain</th>${GROUPS.map(n=>`<th scope="col" style="text-align:center">${n}</th>`).join("")}</tr>`;
+  const tops=state.groups.map(g=>top3(g).map(r=>r.code));const all=state.groups.map(calc);
+  $("sumBody").innerHTML=DOM.map(([code,name],k)=>`<tr><td class="dname">${esc(name)}</td>${all.map((rows,gi)=>{const p=rows[k].p;return `<td class="cell">${p===null?'<span class="hint">–</span>':`<span class="prio ${pcls(p)}">${p}${tops[gi].includes(code)?" ★":""}</span>`}</td>`}).join("")}</tr>`).join("")}
+function renderAll(){renderGroups();renderClues();renderDomains();renderSummary();renderTimer()}
+document.addEventListener("change",e=>{const el=e.target,g=state.groups[state.active];
+  if(el.dataset.clue!==undefined){g.clues[+el.dataset.clue][el.dataset.f]=el.value;save();renderClues();renderDomains();renderSummary();const n=document.getElementById(el.id);n&&n.focus()}
+  else if(el.dataset.dom!==undefined){g.dom[+el.dataset.dom][el.dataset.f]=el.value;save();renderDomains();renderSummary();const n=document.getElementById(el.id);n&&n.focus()}});
+document.addEventListener("input",e=>{const el=e.target,g=state.groups[state.active];
+  if(el.dataset.fix){g.fix[el.dataset.fix]=el.value;save()} if(el.dataset.owner){g.owner[el.dataset.owner]=el.value;save()}});
+$("groups").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;state.active=+b.dataset.g;save();renderAll()});
+$("clearBtn").addEventListener("click",()=>{const b=$("clearBtn");if(b.dataset.armed){state.groups[state.active]=state.active===0?example():blankGroup();delete b.dataset.armed;b.textContent="Clear this group";save();renderAll();$("status").textContent="Cleared."}else{b.dataset.armed="1";b.textContent="Click again to clear";setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent="Clear this group"}},4000)}});
+$("copyBtn").addEventListener("click",()=>{const g=state.groups[state.active];const t=top3(g);
+  const txt=[`${GROUPS[state.active]} · Helikon gap assessment`,...calc(g).map(r=>`${r.name}: current ${r.c??"–"}, target ${r.t??"–"}, gap ${r.gap??"–"}, impact ${r.i??"–"}, priority ${r.p??"–"}`),"Top three:",...t.map((r,k)=>`${k+1}. ${r.name} (priority ${r.p}${r.q?", "+QL[r.q][0]:""}) · fix: ${g.fix[r.code]||"–"} · owner: ${g.owner[r.code]||"–"}`)].join("\n");
+  const ok=()=>$("status").textContent="Summary copied.";
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok).catch(()=>fallback(txt))}else fallback(txt)});
+function fallback(txt){const ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("aria-label","Group summary");ta.style.width="100%";ta.style.minHeight="160px";$("status").textContent="Select the text below and copy it.";$("status").after(ta);ta.select()}
+/* timer */
+let tick=null;
+function renderTimer(){const T=state.timer,ph=PHASES[T.phase];const m=Math.floor(T.left/60),s=T.left%60;
+  $("clock").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  $("phaseStep").textContent=T.started?ph[0]:"Ready";$("phaseName").textContent=T.started?ph[1]:"Group work · 23 min, then report-out";
+  $("startBtn").textContent=T.running?"Pause":(T.started?"Resume":"Start");
+  const tot=PHASES.reduce((a,p)=>a+p[2],0);
+  $("track").innerHTML=PHASES.map((p,k)=>{const done=k<T.phase?1:k>T.phase?0:1-T.left/(p[2]*60);return `<i style="flex:${p[2]/tot}"><b style="width:${(T.started?done:0)*100}%"></b></i>`}).join("")}
+function step(){const T=state.timer;if(T.left>0){T.left--}else if(T.phase<PHASES.length-1){T.phase++;T.left=PHASES[T.phase][2]*60}else{T.running=false;clearInterval(tick)}save();renderTimer()}
+$("startBtn").addEventListener("click",()=>{const T=state.timer;T.started=true;T.running=!T.running;clearInterval(tick);if(T.running)tick=setInterval(step,1000);try{navigator.wakeLock&&T.running&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}save();renderTimer()});
+$("nextBtn").addEventListener("click",()=>{const T=state.timer;T.started=true;if(T.phase<PHASES.length-1){T.phase++;T.left=PHASES[T.phase][2]*60}else T.left=0;save();renderTimer()});
+$("resetBtn").addEventListener("click",()=>{clearInterval(tick);state.timer={phase:0,left:PHASES[0][2]*60,running:false,started:false};save();renderTimer()});
+renderAll();
+})();
+</script>

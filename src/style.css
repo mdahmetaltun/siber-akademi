@@ -676,6 +676,10 @@ body.guest .page{padding-bottom:0}
 .tool-embed iframe{display:block;width:100%;min-height:calc(100vh - 140px);height:calc(100vh - 140px);border:1px solid var(--line);border-radius:20px;background:#fff}
 @media (max-width:900px){.tool-embed iframe{min-height:75vh;height:75vh;border-radius:14px}}
 
+/* Gap Board Kit embed */
+.gbb-embed iframe{min-height:700px}
+@media (max-width:900px){.gbb-embed iframe{min-height:500px}}
+
 /* ===== Gap Board Kit ===== */
 .gbb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin-top:18px}
 .gbb-card{display:flex;flex-direction:column;gap:10px;padding:18px 18px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
