@@ -6,7 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
-import { createIcons, House, GraduationCap, Presentation, Wrench, ClipboardCheck, Info, Sun, Moon, LogOut, Layout } from 'lucide';
+import { createIcons, House, GraduationCap, Presentation, Wrench, ClipboardCheck, Info, Sun, Moon, LogOut, Layout, Shield } from 'lucide';
 import { S, T, esc, $, $$, calm, cleanups, state, save } from './kit.js';
 import {
   auth, onAuthStateChanged, signOut, getRedirectResult, userInfo, updateProfile
@@ -17,6 +17,7 @@ import './views/course.js';
 import './views/talks.js';
 import './views/auth.js';
 import './views/gapboard.js';
+import './views/gapadmin.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -26,10 +27,11 @@ const NAV = [
   ['sunumlar', ['Sunumlar','Talks'], 'presentation'],
   ['araclar', ['Araçlar','Tools'], 'wrench'],
   ['gapboard', ['Gap Analizi','Gap Analysis'], 'layout'],
+  ['gap-yonetim', ['Gap Yönetim','Gap Admin'], 'shield'],
   ['degerlendirme', ['Değerlendir','Assess'], 'clipboard-check'],
   ['hakkinda', ['Hakkında','About'], 'info']
 ];
-const icons = () => createIcons({ icons: { House, GraduationCap, Presentation, Wrench, ClipboardCheck, Info, Sun, Moon, LogOut, Layout } });
+const icons = () => createIcons({ icons: { House, GraduationCap, Presentation, Wrench, ClipboardCheck, Info, Sun, Moon, LogOut, Layout, Shield } });
 const section = h => h.startsWith('egitim') ? 'egitim' : h.startsWith('sunum') ? 'sunumlar' : h.startsWith('arac') ? 'araclar' : h === 'rapor' ? 'degerlendirme' : h;
 
 /* Yan menüdeki marka: canlandırılan amblem + tema uyumlu kelime markası. */

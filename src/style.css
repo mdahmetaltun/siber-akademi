@@ -385,7 +385,7 @@ kbd{border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:.8rem
   :root{--side:0px}
   .side{inset:auto 0 0 0;width:auto;height:auto;flex-direction:row;padding:6px 6px max(6px,env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);gap:0}
   .brand,.side-progress{display:none}
-  nav.main{display:grid;grid-template-columns:repeat(6,1fr);flex:1;gap:2px}
+  nav.main{display:grid;grid-template-columns:repeat(7,1fr);flex:1;gap:2px}
   nav.main a{flex-direction:column;gap:2px;padding:6px 2px;font-size:.66rem;text-align:center;min-height:48px;justify-content:center}
   nav.main a:hover{transform:none}
   nav.main a[href="#hakkinda"]{display:none}
@@ -679,6 +679,68 @@ body.guest .page{padding-bottom:0}
 /* Gap Board Kit embed */
 .gbb-embed iframe{min-height:700px}
 @media (max-width:900px){.gbb-embed iframe{min-height:500px}}
+
+/* ===== Gap Admin (Yönetim Paneli) ===== */
+.gap-admin-head{padding-bottom:10px}
+.gap-admin-head .row{margin-top:14px}
+.gap-login{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:400px;margin:0 auto;padding-top:80px;text-align:center}
+.gap-login h1{font-size:clamp(2rem,4vw,2.8rem)}
+.gap-login p{color:var(--ink-2);max-width:34ch}
+
+.gap-section{margin-top:30px}
+.gap-control{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.gap-phase{display:flex;flex-direction:column;gap:6px;min-width:200px}
+.gap-phase-pill{font:700 .9rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.gap-clock{font:800 42px/1 var(--display);letter-spacing:-.04em;color:var(--cobalt);font-variant-numeric:tabular-nums}
+.gap-controls{display:flex;gap:10px;flex-wrap:wrap}
+.gap-sub{font:500 .78rem/1.4 var(--mono);color:var(--ink-soft)}
+.gap-steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.gap-step{padding:4px 12px;border-radius:99px;font:700 13px var(--display);background:var(--card);border:1px solid var(--line);color:var(--ink-soft)}
+.gap-step.on{background:var(--cobalt);color:var(--paper);border-color:var(--cobalt)}
+
+.gap-table-wrap{overflow-x:auto;margin-top:10px}
+.gap-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.gap-table th{font-family:var(--display);text-align:left;background:var(--paper-2);color:var(--ink-soft);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:8px 10px}
+.gap-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.gap-table td input.gap-team-name{width:130px;min-height:36px;padding:6px 10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+.gap-table td select.gap-jury{width:70px;min-height:36px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.gap-pin{font:800 18px var(--mono);letter-spacing:.1em;color:var(--ink-soft)}
+.gap-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#475569;margin-right:6px}
+.gap-dot.on{background:var(--lichen);box-shadow:0 0 8px var(--lichen)}
+.gap-mini{height:10px;width:130px;border-radius:99px;background:var(--line);border:1px solid var(--line);overflow:hidden}
+.gap-mini i{display:block;height:100%;background:var(--lichen);transition:width .4s}
+.gap-pill{font:700 .82rem var(--display);padding:2px 10px;border-radius:99px;background:var(--paper-2);color:var(--ink-soft)}
+.gap-pill.good{background:var(--turq);color:var(--navy)}
+.gap-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.gap-btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;font:600 .88rem var(--display);cursor:pointer}
+.gap-btn:hover{border-color:var(--ink)}
+.gap-btn.gap-btn-solid{background:var(--cobalt);color:var(--paper);border-color:var(--cobalt)}
+.gap-btn.bad{color:var(--pink-ink);border-color:var(--pink-ink)}
+.gap-btn.sm{padding:4px 10px;font-size:.8rem}
+.gap-note{font-size:.88rem;color:var(--ink-soft);margin-top:6px}
+.mono{font-family:var(--mono)}
+
+.gap-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin-top:14px}
+.gap-setting{display:flex;flex-direction:column;gap:8px}
+.gap-setting label{font:600 .82rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.gap-setting select,.gap-setting input{width:100%;min-height:44px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.gap-toggle{flex-direction:row;align-items:center;gap:10px}
+.gap-toggle label{font:600 .9rem var(--display);color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer}
+.gap-host-wrap{display:flex;gap:8px}
+.gap-host-wrap select{flex:1}
+.gap-host-url{font:500 .78rem var(--mono);color:var(--ink-soft);word-break:break-all}
+
+.gap-note-panel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);margin-top:10px}
+.gap-note-panel label{display:flex;justify-content:space-between;align-items:center;font:600 .9rem var(--display);color:var(--ink);margin-bottom:8px}
+.gap-note-panel textarea{width:100%;min-height:80px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.95rem;resize:vertical}
+
+@media (max-width:620px){
+  .gap-control{flex-direction:column;align-items:stretch}
+  .gap-phase{order:-1}
+  .gap-table{font-size:.82rem}
+  .gap-table td{padding:6px}
+  .gap-table td input.gap-team-name{width:100px}
+}
 
 /* ===== Gap Board Kit ===== */
 .gbb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin-top:18px}
