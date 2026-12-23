@@ -30,7 +30,7 @@ export const cover = x => (chosen(x) ? `covers/${chosen(x)}.jpg` : null);
 export const LEVELS = [
   { title: ['Temel', 'Foundations'], who: ['Laboratuvarda çalışan herkes için.', 'For everyone who works in a laboratory.'], ids: ['temeller', 'bilgi', 'korunma', 'mfa'] },
   { title: ['Uygulayıcı', 'Practitioner'], who: ['Cihaz kullananlar, numune kabul ve araştırmacılar için.', 'For instrument users, sample reception and researchers.'], ids: ['varlik', 'hirsizlik', 'isbirligi', 'butunluk', 'yz'] },
-  { title: ['Uzman', 'Expert'], who: ['Yöneticiler, biyogüvenlik ve BT sorumluları için. Kilitsizdir, belgeyi etkilemez.', 'For managers, biosafety and IT leads. Unlocked, and it does not affect the certificate.'], ids: ['csf', 'olay'] }
+  { title: ['Uzman', 'Expert'], who: ['Yöneticiler, biyogüvenlik ve BT sorumluları için. Kilitsizdir, belgeyi etkilemez.', 'For managers, biosafety and IT leads. Unlocked, and it does not affect the certificate.'], ids: ['csf', 'olay', 'ot', 'veri', 'mimari', 'mevzuat', 'sop', 'oncelik'] }
 ];
 const find = id => window.COURSE.find(m => m.id === id);
 export const M = [...LEVELS[0].ids, ...LEVELS[1].ids].map(find);

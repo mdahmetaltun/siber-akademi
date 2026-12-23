@@ -1,6 +1,11 @@
 /* Uygulayıcı kademesinin kendine özgü denemeleri; e2e-dersler.cjs çağırır. */
 const fs = require('fs');
 module.exports = ({ L, p, out, name }) => ({
+  async plan(){ for (const i of [0, 2, 4, 5, 6, 9]) await L(`button[data-lab="m,${i}"]`).click(); await L('.floor').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${out}/${name}-plan.png` }); await L('[data-lab="go"]').click(); return /6 tanesini|6 of six/.test(await L('.lab-status').textContent()); },
+  async saat(){ for (const i of [1, 0, 3, 4, 2]) await L(`[data-lab="${i}"]`).click(); return /Doğru sıra|right order/.test(await L('[role=status]').textContent()); },
+  async sure(){ await L('[data-lab="now"]').click(); await L('[data-f="at"]').fill('2026-12-25T18:00'); const s = await L('.deadlines').textContent(); return /Pazartesi|Monday/.test(s) && /28/.test(s) && /TASLAK|DRAFT/.test(s) && await L('.deadlines li').count() === 5; },
+  async tahta(){ const s = await L('.rank li').allTextContents(); await L('[data-lab="empty"]').click(); const e = await L('.lab-why').textContent(); await L('[data-lab="demo"]').click(); return /Üçüncü|Third/.test(s[0]) && /Veri|Data/.test(s[1]) && /Kimlik|Identity/.test(s[2]) && /Henüz|No gaps/.test(e); },
+  async yolharitasi(){ await L('[data-cell="0,i"]').fill('kapat'); const a = await L('[data-foot="0"]').textContent(); for (const k of ['w', 'n', 'b']) await L(`[data-cell="0,${k}"]`).fill('x'); await L('[data-cell="0,d"]').selectOption('0'); return /Sahibi yok|No owner/.test(a) && /tamam|complete/.test(await L('[data-foot="0"]').textContent()); },
   async uclu(){
     for (const k of ['serum', 'dondurucu', 'sitometri', 'go']) await L(`[data-lab="${k}"]`).click();
     const bad = /4 tanesi kalıcı|4 permanent/.test(await L('[role=status]').textContent()); await L('[data-lab="again"]').click();

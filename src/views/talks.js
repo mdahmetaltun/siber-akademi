@@ -19,7 +19,7 @@ S.view('sunumlar', main => {
 extras().concat(sessions(), others()).forEach(x => S.view('sunum-' + x.id, main => show(main, x.id)));
 
 /* Sunumla aynı konudaki ders metinleri */
-const moduleFor = x => window.COURSE.concat(window.EXPERT).find(m => m.id === ({ oltalama: 'korunma', 'corum-csf': 'csf', 'corum-helixlab': 'csf', 'corum-altyapi': 'olay' }[x.id] || x.id));
+const moduleFor = x => window.COURSE.concat(window.EXPERT).find(m => m.id === ({ oltalama: 'korunma', 'corum-csf': 'csf', 'corum-helixlab': 'csf', 'corum-altyapi': 'mimari', 'ankara-mevzuat': 'mevzuat', 'ankara-aciklar': 'oncelik', politika: 'sop' }[x.id] || x.id));
 const lessonsFor = x => window.LESSONS[moduleFor(x)?.id] || [];
 
 function show(main, id){

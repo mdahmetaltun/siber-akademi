@@ -1,4 +1,4 @@
-// Modül 1–9 dersleri ve uygulamaları. Önce `npx vite preview --port 4398`, sonra `node scripts/e2e-dersler.cjs <görüntü-klasörü> [modül,modül]`.
+// Modül 1–9 ve 12–17 dersleri ve uygulamaları. Önce `npx vite preview --port 4398`, sonra `node scripts/e2e-dersler.cjs <görüntü-klasörü> [modül,modül]`.
 const { chromium } = require('playwright');
 const out = process.argv[2] || '.', only = process.argv[3]?.split(',');
 const u = 'http://127.0.0.1:4398/';
@@ -24,7 +24,13 @@ const u = 'http://127.0.0.1:4398/';
         },
         ...require('./e2e-ozel.cjs')({ L, p, out, name })
       };
-      for (const id of await p.evaluate(() => window.COURSE.map(m => m.id))) {
+      if (name === 'd') { /* her modülün aracı ve slaytı gerçekten var mı? */
+        const links = await p.evaluate(() => window.COURSE.concat(window.EXPERT).map(m => [m.id, m.tool, m.from]));
+        await p.evaluate(() => (location.hash = 'araclar')); await p.waitForTimeout(250); const tools = await p.locator('.toolgrid a').evaluateAll(a => a.map(x => x.hash.slice(6)));
+        for (const [id, tool, from] of links) { if (!tools.includes(tool)) errs.push(`tool ${id} ${tool}`); for (const f of from) if (!await p.evaluate(f => !!window.APP.views['sunum-' + f], f)) errs.push(`talk ${id} ${f}`); }
+      }
+      for (const id of await p.evaluate(() => window.COURSE.concat(window.EXPERT).map(m => m.id))) {
+        if (['csf', 'olay'].includes(id)) continue; /* e2e-uzman.cjs dener */
         if (only && !only.includes(id)) continue;
         await p.evaluate(h => (location.hash = h), 'egitim-' + id); await p.waitForTimeout(250);
         const list = await p.evaluate(id => window.LESSONS[id].map(c => c[4] || null), id);
@@ -34,7 +40,7 @@ const u = 'http://127.0.0.1:4398/';
           if (lab) { labs++;
             if (special[lab]) { if (!await special[lab]()) errs.push(`${name} result ${lab}`); }
             else { const n = await L('.lab-item').count(); for (let k = 0; k < n; k++) await L(`[data-lab="${k},${k % 3}"]`).click(); if (await L('.lab-why').count() !== n) errs.push(`${name} why ${lab}`); }
-            await L('.lab-item, .lab-why').first().scrollIntoViewIfNeeded(); await p.screenshot({ path: `${out}/${name}-lab-${lab}.png` });
+            await p.locator('.lab-body > *').first().scrollIntoViewIfNeeded(); await p.screenshot({ path: `${out}/${name}-lab-${lab}.png` });
           } else if (name === 'd') await p.locator('.stage').screenshot({ path: `${out}/d-${id}-${i}.png` }).catch(() => {});
           const w = await p.evaluate(() => document.documentElement.scrollWidth); if (w > width + 2) errs.push(`${name} overflow ${step} ${w}`);
           if (i < list.length - 1) { await p.click('[data-fwd]'); await p.waitForTimeout(60); }

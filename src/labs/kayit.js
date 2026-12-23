@@ -25,6 +25,17 @@ const YZ = { id: 'yzkayit', rows: 2, title: ['Araç','Tool'], fields: [
   say: () => '',
   hint: r => (+r.v >= 2 && r.v !== '' && r.y === '2' ? T('Durdurun: gizli ya da kişisel veri herkese açık bir hizmete gidiyor.','Stop: confidential or personal data are going to a public service.') : r.h === '2' ? T('Bağımsız uzman onayı ve yazılı durdurma ölçütü ekleyin.','Add independent expert approval and a written stopping rule.') : r.h && !r.d?.trim() ? T('Doğrulama yöntemi boş: çıktıyı kim, nasıl denetliyor?','Verification is empty: who checks the output, and how?') : r.a && r.d ? T('Kayıt kullanılabilir durumda.','The record is usable.') : '') };
 
+const YOL = { id: 'yolharitasi', rows: 3, title: ['Öncelik','Priority'], fields: [
+  ['i', ['İş (fiille başlayın)','Job (start with a verb)'], ['sürekli açık tedarikçi erişimlerini kapat','close permanently open vendor access']],
+  ['a', ['Hangi açığı kapatır?','Which gap does it close?'], ['üçüncü taraf: 1 → 3','third party: 1 → 3']],
+  ['w', ['Sahip (görev)','Owner (role)'], ['BT sorumlusu','IT lead']],
+  ['d', ['Süre','Period'], [['30 gün','30 days'], ['60 gün','60 days'], ['90 gün','90 days']]],
+  ['n', ['Bittiğini gösteren sayı','The number that shows it is done'], ['sürekli erişimi olan tedarikçi: 0','vendors with standing access: 0']],
+  ['o', ['Ön koşul','Precondition'], ['tedarikçi listesi','list of vendors']],
+  ['b', ['Biyogüvenlik etkisi','Biosafety effect'], ['uzaktan alarm bakımı, biyogüvenlikle konuşuldu','remote alarm service, discussed with biosafety']]],
+  say: () => '',
+  hint: r => (!r.i?.trim() ? '' : !r.w?.trim() ? T('Sahibi yok: bu iş kimsenin işi.','No owner: this is nobody’s job.') : !r.n?.trim() ? T('Sayı yok: bittiğini nasıl göstereceksiniz?','No number: how will you show that it is done?') : !r.b?.trim() ? T('Biyogüvenlik etkisi boş: bu iş neyi bozabilir?','Biosafety effect is empty: what might this job break?') : r.d === '' ? T('Süre seçin.','Choose a period.') : T('Satır tamam.','The row is complete.')) };
+
 function kayit(el, cfg){
   const empty = () => Array.from({ length: cfg.rows }, () => Object.fromEntries(cfg.fields.map(f => [f[0], ''])));
   let rows = load(cfg.id, empty());
@@ -46,3 +57,4 @@ function kayit(el, cfg){
 }
 export const riskkaydi = el => kayit(el, RISK);
 export const yzkayit = el => kayit(el, YZ);
+export const yolharitasi = el => kayit(el, YOL);

@@ -254,7 +254,7 @@ Now choose the role in six situations. Unless the brackets say “the role that 
 
 **Müşteriye yazarken** üç şeyi ayırın: bildiklerimiz, henüz bilmediklerimiz, sizin yapmanızı istediğimiz şey. “Verileriniz güvende” cümlesini ancak kanıtlayabiliyorsanız kurun.
 
-> Dikkat :: Bu ders hukuki görüş değildir. 7545 sayılı Kanun'un uygulama düzenlemeleri yayımlandıkça usul ve süreler ayrıntılanabilir. Plan yazarken güncel metni ve kurumunuzun hukuk birimini esas alın.
+> Dikkat :: Bu ders hukuki görüş değildir. 7545 sayılı Kanun'un uygulama düzenlemeleri yayımlandıkça usul ve süreler ayrıntılanabilir; 18 Kasım 2026'da görüşe açılan taslakta ilk bildirim için 12 saat öngörülüyor (15. modül). Plan yazarken güncel metni ve kurumunuzun hukuk birimini esas alın.
 
 ? Kodlanmış hasta verisi sızdı ama kod anahtarı başka bir sunucuda ve etkilenmedi. Kişisel veri ihlali var mı? :: Anahtar kurumda durduğu sürece kodlanmış veri anonim değildir; kişisel veri sayılmaya devam eder. Kararı veri koruma sorumlusu verir, siz “kodluydu” diyerek bildirimi atlamayın.`,
 `One incident can start several clocks at once. The main addressees for a university laboratory in Türkiye:
@@ -275,7 +275,7 @@ Now choose the role in six situations. Unless the brackets say “the role that 
 
 **When writing to a client** separate three things: what we know, what we do not know yet, what we ask you to do. Write “your data are safe” only if you can prove it.
 
-> Note :: This lesson is not legal advice. As the implementing regulations of Law No. 7545 are issued, procedures and periods may be specified further. When you write your plan, rely on the current text and your institution's legal office.
+> Note :: This lesson is not legal advice. As the implementing regulations of Law No. 7545 are issued, procedures and periods may be specified further; the draft opened for comment on 18 November 2026 foresees 12 hours for the first notice (module 15). When you write your plan, rely on the current text and your institution's legal office.
 
 ? Coded patient data leaked, but the code key is on another server that was not affected. Is this a personal data breach? :: As long as the institution holds the key, coded data are not anonymous and are still personal data. The data protection officer decides; do not skip the report by saying “it was coded”.`],
 
