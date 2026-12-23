@@ -7,7 +7,8 @@ const { SESSIONS, EXTRAS, OTHER_TALKS } = load();
 (async () => {
 fs.mkdirSync('public/covers', { recursive: true });
 const browser = await chromium.launch();
-const names = SESSIONS.concat(EXTRAS, OTHER_TALKS).flatMap(x => [].concat(x.full || [], x.points.length ? [`ozet-${x.id}-tr`, `ozet-${x.id}-en`] : []));
+// `node scripts/covers.cjs yeni` yalnız eksik kapakları üretir.
+const names = SESSIONS.concat(EXTRAS, OTHER_TALKS).flatMap(x => [].concat(x.full || [], x.points.length ? [`ozet-${x.id}-tr`, `ozet-${x.id}-en`] : [])).filter(n => process.argv[2] !== 'yeni' || !fs.existsSync(`public/covers/${n}.jpg`));
 await Promise.all([0, 1, 2, 3].map(async w => {
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
   for (const name of names.filter((_, i) => i % 4 === w)) {

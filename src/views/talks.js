@@ -1,5 +1,5 @@
 import { richText } from '../text.js';
-import { S, T, $, esc, t, lang, sessions, extras, others, talk, who, deck, cover, original, isSummary } from '../kit.js';
+import { S, T, $, esc, t, lang, sessions, extras, others, talk, who, deck, cover, original, isSummary, alternatives } from '../kit.js';
 
 const tile = x => {
   const img = cover(x);
@@ -28,20 +28,23 @@ function show(main, id){
   const src = deck(x);
   main.innerHTML = `<header class="talk-head"><a href="#sunumlar">${T('Tüm sunumlar','All talks')}</a><h1 data-split>${esc(x.title[k])}</h1><p><b>${esc(who(x))}</b></p><p>${esc(x.lead[k])}</p></header>
     ${src ? `<div class="deck"><iframe src="${src}" title="${esc(x.title[k])}" allowfullscreen></iframe></div><p class="deck-actions"><button type="button" class="btn solid" id="full">${T('Tam ekran sun','Present full screen')}</button>
-      ${isSummary(x) && original(x) ? '<button type="button" class="btn" id="swap">Full session slides (Turkish)</button>' : ''}${isSummary(x) && !original(x) ? `<span>${T('Konuşmacının sunumundan hazırlanan özet.','A summary prepared from the speaker’s talk.')}</span>` : ''}${!isSummary(x) && !Array.isArray(x.full) && (x.en ? !k : k) ? `<span>${x.en ? 'Slaytlar İngilizcedir.' : 'These slides are in Turkish.'}</span>` : ''}</p>`
+      ${alternatives(x).map(([d, l]) => `<button type="button" class="btn" data-deck="${d}">${esc(t(l))}</button>`).join('')}${isSummary(x) && !original(x) ? `<span>${T('Konuşmacının sunumundan hazırlanan özet.','A summary prepared from the speaker’s talk.')}</span>` : ''}${!isSummary(x) && !Array.isArray(x.full) && (x.en ? !k : k) ? `<span>${x.en ? 'Slaytlar İngilizcedir.' : 'These slides are in Turkish.'}</span>` : ''}</p>`
       : `<p class="empty">${T('Bu oturumun slaytları henüz hazır değil.','The slides for this session are not ready yet.')}</p>`}
     ${lessonsFor(x).length ? `<section class="notes-list"><h2>${T('Ders notları','Lecture notes')}</h2>${lessonsFor(x).map((l, n) => `<details ${n ? '' : 'open'}><summary>${esc(l[k])}</summary><div class="lesson-text">${richText(l[2 + k])}</div></details>`).join('')}</section>` : x.points.length ? `<ol class="points">${x.points.map(p => `<li data-rise><h3>${esc(p[k])}</h3><p>${esc(p[2 + k])}</p></li>`).join('')}</ol>` : ''}
     ${x.ask ? `<blockquote data-rise>${esc(x.ask[k])}</blockquote>` : ''}
     <nav class="pager">${prev ? `<a href="#sunum-${prev.id}"><small>${T('Önceki','Previous')}</small>${esc(prev.title[k])}</a>` : '<span></span>'}${next ? `<a href="#sunum-${next.id}"><small>${T('Sonraki','Next')}</small>${esc(next.title[k])}</a>` : '<span></span>'}</nav>`;
   const frame = $('iframe', main);
   if (frame) $('#full', main).onclick = () => { Promise.resolve(frame.requestFullscreen?.()).catch(() => {}); frame.focus(); };
-  const swap = $('#swap', main);
-  if (swap) swap.onclick = () => { frame.src = `sunumlar/${original(x)}/index.html`; swap.remove(); frame.focus(); };
+  main.querySelectorAll('[data-deck]').forEach(b => { b.onclick = () => {
+    /* Düğme, açık olan sunumla yer değiştirir. */
+    const was = frame.getAttribute('src').split('/')[1], label = b.textContent;
+    frame.src = `sunumlar/${b.dataset.deck}/index.html`; b.dataset.deck = was; b.textContent = b.dataset.back || T('Önceki slaytlara dön','Back to the previous slides'); b.dataset.back = label; frame.focus();
+  }; });
 }
 
 S.view('hakkinda', main => {
   main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Proje hakkında','About the project')}</h1></div></header><section class="prose">
     <p>${T('Sivas Cumhuriyet Üniversitesi’nde yürütülen Laboratuvar Siber Biyogüvenlik Projesi, Health Security Partners’ın hedefli uygulama hibesiyle desteklendi. 16–17 Kasım 2026’da Sivas’ta iki günlük bir çalıştay düzenlendi. Proje yürütücüsü Prof. Dr. Ahmet Altun’dur.','The Laboratory Cyberbiosecurity Project at Sivas Cumhuriyet University was supported by a targeted implementation grant from Health Security Partners. A two-day workshop was held in Sivas on 16–17 November 2026. The project lead is Prof. Dr. Ahmet Altun.')}</p>
-    <h2>${T('İçerik','Content')}</h2><p>${T('Özet slaytlar konuşmacıların sunumlarından uyarlandı; çeviriler, ek sunumlar ve sınav soruları taslaktır. Değerlendirme aracı NIST CSF 2.0 alt kategorilerini kullanır. 0–4 ölçeği bu projenindir, NIST’in değildir.','Summary slides were adapted from the speakers’ talks; translations, supplementary talks and quiz questions are drafts. The assessment uses NIST CSF 2.0 subcategories. The 0–4 scale is this project’s own, not NIST’s.')}</p>
+    <h2>${T('İçerik','Content')}</h2><p>${T('Konuşmacıların asıl slaytları görüntü olarak aktarıldı; hakları kendilerine aittir. Özet slaytlar bu sunumlardan uyarlandı; çeviriler, ek sunumlar ve sınav soruları taslaktır. Değerlendirme aracı NIST CSF 2.0 alt kategorilerini kullanır. 0–4 ölçeği bu projenindir, NIST’in değildir.','The speakers’ original slides are shown as images; the rights remain with them. Summary slides were adapted from these talks; translations, supplementary talks and quiz questions are drafts. The assessment uses NIST CSF 2.0 subcategories. The 0–4 scale is this project’s own, not NIST’s.')}</p>
     <h2>${T('Gizlilik','Privacy')}</h2><p>${T('İlerlemeniz ve yanıtlarınız yalnız kendi tarayıcınızda saklanır.','Your progress and answers are stored only in your own browser.')}</p></section>`;
 });

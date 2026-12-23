@@ -14,8 +14,15 @@ export const who = x => (typeof x.speaker === 'string' ? x.speaker : x.speaker[l
 /* Asıl slaytlar varsa onlar açılır. Yalnız Türkçe aslı olan bir oturumun İngilizcesinde özet gösterilir. */
 export const original = x => (Array.isArray(x.full) ? x.full[lang()] : x.full);
 export const summary = x => (x.points.length ? `ozet-${x.id}-${S.lang}` : null);
-const chosen = x => (S.lang === 'en' && !Array.isArray(x.full) && summary(x)) || original(x) || summary(x);
+const chosen = x => (S.lang === 'en' && !Array.isArray(x.full) && !x.en && summary(x)) || original(x) || summary(x);
 export const isSummary = x => chosen(x) === summary(x) && !!summary(x);
+/* Aynı oturumun öteki slaytları: öbür dildeki asıl ya da kısa özet. */
+export const alternatives = x => {
+  const now = chosen(x), list = Array.isArray(x.full) ? [[x.full[1 - lang()], ['İngilizce slaytlar', 'Turkish slides']]] : [];
+  if (original(x) && now !== original(x)) list.push([original(x), ['Asıl slaytlar', 'Original slides (Turkish)']]);
+  if (summary(x) && now !== summary(x)) list.push([summary(x), ['Türkçe özet slaytlar', 'Short summary in English']]);
+  return list.filter(([d]) => d);
+};
 export const deck = x => (chosen(x) ? `sunumlar/${chosen(x)}/index.html` : null);
 export const cover = x => (chosen(x) ? `covers/${chosen(x)}.jpg` : null);
 

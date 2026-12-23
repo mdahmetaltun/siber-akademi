@@ -58,7 +58,7 @@ window.SESSIONS=[
    "Laboratuvarınızda bir cihazın veri sistemi bozulursa bu yalnız bir BT sorunu mudur?",
    "If an instrument’s data system fails in your laboratory, is that only an IT problem?"
   ],
-  "full": null,
+  "full": "gargili-siber-biyoguvenligin-temelleri",
   "pending": false
  },
  {
@@ -148,7 +148,10 @@ window.SESSIONS=[
    "Haftaya kendi laboratuvarınızda ilk neyi kontrol edeceksiniz?",
    "What will you check first in your own laboratory?"
   ],
-  "full": "sivas-varlik-haritasi-ve-riskler",
+  "full": [
+   "sivas-varlik-haritasi-ve-riskler",
+   "merey-laboratory-asset-mapping"
+  ],
   "pending": false
  },
  {
@@ -232,8 +235,9 @@ window.SESSIONS=[
    "İşbirliğini hem kolay hem güvenli yapan ne olurdu?",
    "What would make collaboration both easier and safer?"
   ],
-  "full": null,
-  "pending": false
+  "full": "taskiran-research-security-uk-practice",
+  "pending": false,
+  "en": true
  },
  {
   "id": "yz",
@@ -277,8 +281,9 @@ window.SESSIONS=[
    "Hangi bilimsel kararı hiçbir zaman tümüyle devretmezdiniz?",
    "Which scientific decision would you never delegate entirely?"
   ],
-  "full": null,
-  "pending": false
+  "full": "merey-ai-in-life-sciences",
+  "pending": false,
+  "en": true
  },
  {
   "id": "politika",
@@ -384,8 +389,9 @@ window.SESSIONS=[
    "Laboratuvarınızda veri bütünlüğüne en sık tehdit nedir?",
    "What most often threatens data integrity in your laboratory?"
   ],
-  "full": null,
-  "pending": false
+  "full": "taskiran-research-data-integrity",
+  "pending": false,
+  "en": true
  },
  {
   "id": "kapanis",
