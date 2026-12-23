@@ -16,7 +16,7 @@ const u = 'http://127.0.0.1:4398/';
       /* uzman kademesi */
       const forward = async () => { await p.click('[data-fwd]'); await p.waitForTimeout(80); };
       const lab = s => p.locator('.lab-body ' + s);
-      await go('egitim'); if (await p.locator('.expert .syllabus li').count() !== 2) errs.push('expert list');
+      await go('egitim'); if (await p.locator('.level').count() !== 3 || await p.locator('.level:last-of-type .syllabus li').count() !== 2) errs.push('expert list');
       await go('egitim-csf'); await forward(); await forward();
       for (let i = 0; i < 3; i++) { await lab(`[data-lab="${i},GV.SC"]`).click(); await lab(`[data-lab="${i},PR.AT"]`).click(); await lab(`[data-lab="${i},check"]`).click(); }
       await shot('esle'); await forward(); await forward(); await forward();

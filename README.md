@@ -19,4 +19,4 @@ Yayın için: `npm run build` (çıktı `dist/`).
 - `public/data/` ders, soru ve sunum verileri (`uzman*.js` uzman kademesi)
 - `public/js/` yönlendirme, değerlendirme motoru, araçlar
 - `public/sunumlar/` slaytlar ve oynatıcı
-- `scripts/` kapak görselleri, uçtan uca denemeler (`e2e.cjs`, `e2e-uzman.cjs`)
+- `scripts/` kapak görselleri, uçtan uca denemeler (`e2e.cjs` temel eğitim, `e2e-uzman.cjs` uzman kademesi, `e2e-sunum.cjs` bütün sunumlar)

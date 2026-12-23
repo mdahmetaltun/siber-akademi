@@ -539,14 +539,14 @@
       document.webkitExitFullscreen();
       return;
     }
-    window.location.href = backUrl;
+    (window.top || window).location.href = closeBtn.href;
   }
 
   /* ---------- Arayüz ---------- */
   var icon = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
   var closeBtn = document.createElement('a');
   closeBtn.className = 'ds-close';
-  closeBtn.href = backUrl;
+  closeBtn.href = backUrl; closeBtn.target = '_top';
   closeBtn.title = T('Sunumu kapat (Esc)', 'Close presentation (Esc)');
   closeBtn.setAttribute('aria-label', T('Sunumu kapat', 'Close presentation'));
   closeBtn.innerHTML = icon('<path d="M18 6L6 18M6 6l12 12"/>') + '<span class="ds-hide-sm">' + T('Kapat', 'Close') + '</span>';
@@ -559,7 +559,7 @@
   var SOUND_OFF_ICON = icon('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/>');
   var OVERVIEW_ICON = icon('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>');
   ui.innerHTML =
-    '<a href="' + backUrl + '" title="' + T('Tüm sunumlar', 'All presentations') + '">' +
+    '<a target="_top" href="' + backUrl + '" title="' + T('Tüm sunumlar', 'All presentations') + '">' +
       icon('<path d="M15 18l-6-6 6-6"/>') + '<span class="ds-hide-sm">' + T('Sunumlar', 'Presentations') + '</span></a>' +
     '<span class="ds-sep"></span>' +
     '<button type="button" data-act="prev" aria-label="' + T('Önceki', 'Previous') + '">' + icon('<path d="M19 12H5M11 18l-6-6 6-6"/>') + '</button>' +

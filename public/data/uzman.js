@@ -1,7 +1,7 @@
 /* Uzman kademesi: modül bilgileri ve gerekçeli sorular.
    Soru: [soru tr, en, doğru tr, en, yanlış1 tr, en, yanlış2 tr, en, gerekçe tr, en] */
 window.EXPERT = [
-{id:'csf', no:11, from:[], tool:'csf', n:8, pass:6,
+{id:'csf', from:['corum-csf','corum-helixlab','ankara-aciklar'], tool:'csf', n:8, pass:6,
  title:['NIST CSF 2.0: çekirdek ve profil','NIST CSF 2.0: core and profile'],
  blurb:['HelixLab için kanıta dayalı profil çıkarın, açıkları sıralayın, eylem planını indirin.','Build an evidence-based profile for HelixLab, rank the gaps and download the action plan.'],
  q:[
@@ -18,7 +18,7 @@ window.EXPERT = [
   ['CSF 2.0 aşağıdakilerden hangisini tek başına karşılamaz?','Which of these does CSF 2.0 not cover on its own?','Biyolojik materyal envanteri ve muhafaza değerlendirmesi','Biological material inventory and containment assessment','Tedarikçi riskinin yönetimi','Management of supplier risk','Donanım envanteri','Hardware inventory','Bunlar için WHO el kitabı ve ISO 35001 gibi biyorisk belgeleri birlikte kullanılır.','For these, use biorisk documents such as the WHO manual and ISO 35001 alongside it.'],
   ['Kapatmayacağınız bir açığı profilde nasıl gösterirsiniz?','How do you show a gap you will not close?','Gerekçesi, süresi ve onaylayan rolle birlikte “kabul edildi” diye','As “accepted”, with the reason, the period and the approving role','Hedefi mevcut puana indirip farkı sıfırlayarak','By lowering the target to the current score so the gap is zero','Satırı silerek','By deleting the row','Risk kabulü bir yönetim kararıdır ve izi kalmalıdır. Hedefi düşürmek açığı gizler.','Accepting risk is a management decision and must leave a trace. Lowering the target hides the gap.']
  ]},
-{id:'olay', no:16, from:[], tool:'tatbikat', n:8, pass:6,
+{id:'olay', from:['corum-altyapi','politika','ankara-mevzuat'], tool:'tatbikat', n:8, pass:6,
  title:['Olay müdahalesi ve kurtarma','Incident response and recovery'],
  blurb:['Kararlarınızın sonraki sahneyi değiştirdiği HALMER tatbikatını yönetin.','Lead the HALMER exercise, where each decision changes the next scene.'],
  q:[

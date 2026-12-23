@@ -289,13 +289,41 @@ window.SESSIONS=[
    "Policies, SOPs and Exercise 2"
   ],
   "lead": [
-   "Olay tatbikatı. Bu oturumun içeriği hazırlanıyor.",
-   "An incident drill. Content for this session is being prepared."
+   "Yazılı kural, prova edilmiş müdahale: belge hiyerarşisi, iyi bir SOP ve masa başı tatbikat.",
+   "Written rules, rehearsed response: document hierarchy, a good SOP and a tabletop exercise."
   ],
-  "points": [],
-  "ask": null,
+  "points": [
+   [
+    "Politika, prosedür, talimat, kayıt",
+    "Policy, procedure, instruction, record",
+    "Politika neden ve ne sorusunu, prosedür kim ve ne zaman sorusunu, iş talimatı nasıl sorusunu yanıtlar. Kayıt yapıldığını kanıtlar.",
+    "Policy answers why and what, the procedure who and when, the work instruction how. The record proves it was done."
+   ],
+   [
+    "İyi bir SOP’nin bölümleri",
+    "Sections of a good SOP",
+    "Amaç, kapsam, rol temelli sorumluluklar, tanımlar, numaralı kısa adımlar, kayıtlar, ilgili belgeler, sürüm ve onay.",
+    "Purpose, scope, role-based responsibilities, definitions, short numbered steps, records, related documents, version and approval."
+   ],
+   [
+    "Öncelikli laboratuvar SOP’leri",
+    "Priority laboratory SOPs",
+    "Hesap açma ve kapatma, cihaz bilgisayarları, yedek ve geri yükleme, USB, dış müşteri verisi, uzaktan servis, olay bildirimi, yapay zekâ araçları.",
+    "Opening and closing accounts, instrument computers, backup and restore, USB, client data, remote service, incident reporting, AI tools."
+   ],
+   [
+    "İlk 15 dakika",
+    "The first 15 minutes",
+    "Etkilenen bilgisayarı ağdan ayır, olay sorumlusunu ve BT’yi ara, saati ve ekranı kaydet. Dosya silme, sistemi yeniden kurma, tek başına ödeme yapma.",
+    "Take the affected computer off the network, call the incident lead and IT, record the time and the screen. Do not delete files, reinstall or pay on your own."
+   ]
+  ],
+  "ask": [
+   "Bugün bir olay olsa kimi arayacağınız nerede yazıyor?",
+   "If an incident happened today, where is it written whom you should call?"
+  ],
   "full": null,
-  "pending": true
+  "pending": false
  },
  {
   "id": "mfa",

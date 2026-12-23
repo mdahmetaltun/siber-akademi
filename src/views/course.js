@@ -1,29 +1,41 @@
 /* Eğitim: panel, odak modunda ders oynatıcısı, tek soruluk sınav ekranları, belge. */
 import { gsap } from 'gsap';
-import { S, T, $, esc, calm, cleanups, lang, t, talk, M, X, QUIZ_N, QUIZ_PASS, FINAL_N, FINAL_PASS, state, save, reset, cards, readCount, unlocked, allPassed, finalOk, progress, percent, nextStep, ring, shuffle } from '../kit.js';
+import { S, T, $, esc, calm, cleanups, lang, t, talk, M, X, LEVELS, QUIZ_N, QUIZ_PASS, FINAL_N, FINAL_PASS, state, save, reset, cards, readCount, unlocked, allPassed, finalOk, progress, percent, nextStep, ring, shuffle } from '../kit.js';
 import { richText, minutes } from '../text.js';
 import { mountLab, labName, resetLabs } from '../labs/index.js';
 import { paint, download, prepareDownloads, loadFonts } from './certificate.js';
 
+const ABOUT = {
+  temeller: ['Biyogüvenlik, biyoemniyet ve siber risk nerede kesişir.','Where biosafety, biosecurity and cyber risk meet.'],
+  bilgi: ['Cihaz bilgisayarları, ağ, hesaplar ve ilk bir saatte yapılacaklar.','Instrument PCs, networks, accounts and what to do in the first hour.'],
+  korunma: ['Sahte iletiyi tanımak, bildirmek ve denenmiş yedek kurmak.','Spotting and reporting fake messages, and keeping tested backups.'],
+  mfa: ['İkinci faktör türleri, donanım anahtarı ve kurulum.','Types of second factor, hardware keys and set-up.'],
+  varlik: ['Neyiniz olduğunu listelemek, sahibini yazmak ve riski sıralamak.','Listing what you have, naming owners and ranking risk.'],
+  hirsizlik: ['Araştırma nasıl çalınır; gerçek vakalar ve altı kontrol.','How research is stolen; real cases and six controls.'],
+  isbirligi: ['Ortağı tanımak, veri paylaşımı, fikri mülkiyet ve anlaşmalar.','Knowing your partner, data sharing, IP and agreements.'],
+  butunluk: ['Ham veriden yayına izlenebilir ve dürüst kayıt.','Traceable, honest records from raw data to publication.'],
+  yz: ['Yapay zekâ çıktısını doğrulamak, veriyi korumak, çift kullanım.','Checking AI output, protecting data, dual use.']
+};
+
 /* ---------- panel ---------- */
 S.view('egitim', main => {
   const n = nextStep();
-  const row = (href, open, done, no, title, meta) => `<li class="${done ? 'done' : open ? 'open' : 'locked'}">${open ? `<a href="#${href}">` : '<div>'}<span class="num">${done ? '✓' : no}</span><strong>${esc(title)}</strong><small>${meta}</small>${open ? '</a>' : '</div>'}</li>`;
+  const row = (href, open, done, no, title, about, meta, talks = []) => `<li class="${done ? 'done' : open ? 'open' : 'locked'}">${open ? `<a href="#${href}">` : '<div>'}<span class="num">${done ? '✓' : no}</span><span class="row-main"><strong>${esc(title)}</strong>${about ? `<span>${esc(about)}</span>` : ''}</span><small>${meta}</small>${open ? '</a>' : '</div>'}${talks.length ? `<p class="row-talks">${T('Slaytlar','Slides')}: ${talks.map(x => `<a href="#sunum-${x.id}">${esc(t(x.title))}</a>`).join('')}</p>` : ''}</li>`;
+  const moduleRow = id => {
+    const i = M.findIndex(m => m.id === id), m = i < 0 ? X.find(x => x.id === id) : M[i], open = i < 0 || unlocked(i);
+    const labs = cards(m).filter(c => c[4]).length;
+    const size = `${cards(m).length} ${T('ders','lessons')}${labs ? `, ${labs} ${T('uygulama','exercises')}` : ''}, ${minutes(cards(m))} ${T('dk','min')}`;
+    return row('egitim-' + m.id, open, state.passed[m.id], m.no || i + 1, t(m.title), t(m.blurb || ABOUT[m.id]), state.passed[m.id] ? T('Geçildi','Passed') : open ? size : T(`${i}. modülden sonra açılır`, `Opens after module ${i}`), m.from.map(talk).filter(Boolean));
+  };
   main.innerHTML = `
   <header class="dash">
     <div><h1 data-split>${T('Eğitim','Course')}</h1>
-      <p>${T(`Modülleri sırayla tamamlayın. Modül sınavında ${QUIZ_N} sorudan ${QUIZ_PASS}, finalde ${FINAL_N} sorudan ${FINAL_PASS} doğru gerekir. Toplam ${M.reduce((n, m) => n + cards(m).length, 0)} ders, yaklaşık ${M.reduce((n, m) => n + minutes(cards(m)), 0)} dakika.`, `Complete the modules in order. You need ${QUIZ_PASS} of ${QUIZ_N} in each quiz and ${FINAL_PASS} of ${FINAL_N} in the final. ${M.reduce((n, m) => n + cards(m).length, 0)} lessons, about ${M.reduce((n, m) => n + minutes(cards(m)), 0)} minutes.`)}</p>
+      <p>${T(`${M.length + X.length} modül, üç kademe. İlk iki kademeyi (1–${M.length}) sırayla bitirip final sınavını geçince belgenizi alırsınız. Uzman kademesi isteğe bağlıdır.`, `${M.length + X.length} modules in three levels. Finish the first two levels (1–${M.length}) in order and pass the final exam to get your certificate. The expert level is optional.`)}</p>
       <a class="btn solid big" href="#${n.href}">${n.label}: ${esc(n.title)}</a></div>
     ${ring(progress(), 180)}
   </header>
-  <ol class="syllabus">
-    ${M.map((m, i) => row('egitim-' + m.id, unlocked(i), state.passed[m.id], i + 1, t(m.title), state.passed[m.id] ? T('Geçildi, yinelemek için açın','Passed, open to review') : unlocked(i) ? `${cards(m).length} ${T('ders','lessons')}, ${minutes(cards(m))} ${T('dk','min')}, ${readCount(m)} ${T('okundu','read')}` : T('Önceki modülü geçince açılır','Unlocks after the previous module'))).join('')}
-    ${row('egitim-final', allPassed(), finalOk(), M.length + 1, T('Final sınavı','Final exam'), finalOk() ? `${state.final.score}/${FINAL_N}` : `${FINAL_N} ${T('soru','questions')}`)}
-    ${row('egitim-belge', finalOk(), false, M.length + 2, T('Tamamlama belgesi','Certificate of completion'), T('PNG olarak indirilir','Downloads as PNG'))}
-  </ol>
-  <section class="expert"><h2>${T('Uzman kademesi','Expert level')}</h2>
-    <p>${T('Yöneticiler, biyogüvenlik ve BT sorumluları için. Sıra beklemeden açılır; temel eğitimin belgesini etkilemez. Yeni modüller eklenecek.','For managers, biosafety and IT leads. Open without waiting; it does not affect the certificate of the core course. More modules will follow.')}</p>
-    <ol class="syllabus">${X.map(m => row('egitim-' + m.id, true, state.passed[m.id], m.no, t(m.title), `${cards(m).length} ${T('ders','lessons')}, ${minutes(cards(m))} ${T('dk okuma','min reading')}, ${cards(m).filter(c => c[4]).length} ${T('uygulama','exercises')}`)).join('')}</ol></section>
+  ${LEVELS.map((l, li) => `<section class="level"><header><h2>${esc(t(l.title))}</h2><p>${esc(t(l.who))}</p></header><ol class="syllabus">${l.ids.map(moduleRow).join('')}
+    ${li === 1 ? row('egitim-final', allPassed(), finalOk(), '?', T('Final sınavı','Final exam'), '', finalOk() ? `${state.final.score}/${FINAL_N}` : `${FINAL_N} ${T('soru','questions')}`) + row('egitim-belge', finalOk(), false, '★', T('Tamamlama belgesi','Certificate of completion'), '', T('PNG olarak indirilir','Downloads as PNG')) : ''}</ol></section>`).join('')}
   <p class="fine">${T('İlerleme yalnız bu tarayıcıda saklanır.','Progress is stored only in this browser.')} <button type="button" class="link" id="reset">${T('Sıfırla','Reset')}</button></p>`;
   let armed = false;
   $('#reset', main).onclick = e => { if (!armed) { armed = true; e.target.textContent = T('Silmek için yeniden tıklayın','Click again to erase'); return; } reset(); resetLabs(); S.route(); };

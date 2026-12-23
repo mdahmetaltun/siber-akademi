@@ -1,32 +1,34 @@
 import { richText } from '../text.js';
-import { S, T, $, esc, t, lang, sessions, extras, talk, who, deck, cover } from '../kit.js';
+import { S, T, $, esc, t, lang, sessions, extras, others, talk, who, deck, cover, original, isSummary } from '../kit.js';
 
 const tile = x => {
   const img = cover(x);
-  return `<a class="talk ${x.pending ? 'pending' : ''}" href="#sunum-${x.id}">${img ? `<img src="${img}" alt="" loading="lazy" width="640" height="360">` : `<span class="noimg">${T('Hazırlanıyor','In preparation')}</span>`}<strong>${esc(x.title[lang()])}</strong><span>${esc(who(x))}</span></a>`;
+  return `<a class="talk ${x.pending ? 'pending' : ''}" href="#sunum-${x.id}">${img ? `<img src="${img}" alt="" loading="lazy" width="640" height="360">` : `<span class="noimg">${T('Hazırlanıyor','In preparation')}</span>`}<strong>${esc(x.title[lang()])}</strong><span>${esc(who(x))}${x.when ? `, ${esc(t(x.when))}` : ''}</span>${isSummary(x) ? `<em>${T('Özet slaytlar','Summary slides')}</em>` : ''}</a>`;
 };
 
 S.view('sunumlar', main => {
   const group = (title, list) => `<section class="shelf"><header class="sec-head"><h2 data-rise>${title}</h2></header><div class="gallery">${list.map(tile).join('')}</div></section>`;
   main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Sunumlar','Talks')}</h1><p>${T('Her sunum tarayıcıda izlenir. Ok tuşlarıyla ilerleyin, F ile tam ekran açın.','Every talk plays in the browser. Use the arrow keys, press F for full screen.')}</p></div></header>
-    ${group(T('16 Kasım, birinci gün','16 November, day one'), sessions().filter(x => x.day === 1))}
-    ${group(T('17 Kasım, ikinci gün','17 November, day two'), sessions().filter(x => x.day === 2))}
+    ${group(T('Çorum, 2–3 Kasım 2026','Çorum, 2–3 November 2026'), others().filter(x => x.place === 'corum'))}
+    ${group(T('Sivas, 16 Kasım 2026','Sivas, 16 November 2026'), sessions().filter(x => x.day === 1))}
+    ${group(T('Sivas, 17 Kasım 2026','Sivas, 17 November 2026'), sessions().filter(x => x.day === 2))}
+    ${group(T('Ankara, 2–3 Aralık 2026','Ankara, 2–3 December 2026'), others().filter(x => x.place === 'ankara'))}
     ${group(T('Ek sunumlar','Supplementary talks'), extras())}`;
 });
 
-extras().concat(sessions()).forEach(x => S.view('sunum-' + x.id, main => show(main, x.id)));
+extras().concat(sessions(), others()).forEach(x => S.view('sunum-' + x.id, main => show(main, x.id)));
 
 /* Sunumla aynı konudaki ders metinleri */
-const lessonsFor = x => window.LESSONS[{ hirsizlik: 'hirsizlik', oltalama: 'korunma' }[x.id] || x.id] || [];
+const lessonsFor = x => window.LESSONS[{ oltalama: 'korunma', 'corum-csf': 'csf', 'corum-helixlab': 'csf', 'corum-altyapi': 'olay' }[x.id] || x.id] || [];
 
 function show(main, id){
   const x = talk(id), k = lang();
-  const list = sessions().some(s => s.id === id) ? sessions() : extras();
+  const list = [sessions(), extras(), others()].find(l => l.some(s => s.id === id));
   const i = list.findIndex(s => s.id === id), prev = list[i - 1], next = list[i + 1];
   const src = deck(x);
   main.innerHTML = `<header class="talk-head"><a href="#sunumlar">${T('Tüm sunumlar','All talks')}</a><h1 data-split>${esc(x.title[k])}</h1><p><b>${esc(who(x))}</b></p><p>${esc(x.lead[k])}</p></header>
     ${src ? `<div class="deck"><iframe src="${src}" title="${esc(x.title[k])}" allowfullscreen></iframe></div><p class="deck-actions"><button type="button" class="btn solid" id="full">${T('Tam ekran sun','Present full screen')}</button>
-      ${x.points.length && x.full ? `<button type="button" class="btn" id="swap">${T('Oturumun tam slaytları (Türkçe)','Full session slides (Turkish)')}</button>` : ''}${!x.points.length && k ? '<span>These slides are in Turkish.</span>' : ''}</p>`
+      ${isSummary(x) && original(x) ? '<button type="button" class="btn" id="swap">Full session slides (Turkish)</button>' : ''}${isSummary(x) && !original(x) ? `<span>${T('Konuşmacının sunumundan hazırlanan özet.','A summary prepared from the speaker’s talk.')}</span>` : ''}${!isSummary(x) && !Array.isArray(x.full) && (x.en ? !k : k) ? `<span>${x.en ? 'Slaytlar İngilizcedir.' : 'These slides are in Turkish.'}</span>` : ''}</p>`
       : `<p class="empty">${T('Bu oturumun slaytları henüz hazır değil.','The slides for this session are not ready yet.')}</p>`}
     ${lessonsFor(x).length ? `<section class="notes-list"><h2>${T('Ders notları','Lecture notes')}</h2>${lessonsFor(x).map((l, n) => `<details ${n ? '' : 'open'}><summary>${esc(l[k])}</summary><div class="lesson-text">${richText(l[2 + k])}</div></details>`).join('')}</section>` : x.points.length ? `<ol class="points">${x.points.map(p => `<li data-rise><h3>${esc(p[k])}</h3><p>${esc(p[2 + k])}</p></li>`).join('')}</ol>` : ''}
     ${x.ask ? `<blockquote data-rise>${esc(x.ask[k])}</blockquote>` : ''}
@@ -34,7 +36,7 @@ function show(main, id){
   const frame = $('iframe', main);
   if (frame) $('#full', main).onclick = () => { Promise.resolve(frame.requestFullscreen?.()).catch(() => {}); frame.focus(); };
   const swap = $('#swap', main);
-  if (swap) swap.onclick = () => { frame.src = `sunumlar/${x.full}/index.html`; swap.remove(); frame.focus(); };
+  if (swap) swap.onclick = () => { frame.src = `sunumlar/${original(x)}/index.html`; swap.remove(); frame.focus(); };
 }
 
 S.view('hakkinda', main => {

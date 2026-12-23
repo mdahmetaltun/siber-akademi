@@ -90,7 +90,7 @@
     const h = (location.hash || '#home').slice(1) || 'home';
     let name = h, arg = null;
     const m = h.match(/^(sunum|arac)-(.+)$/);
-    if (m){ name = m[1]; arg = m[2]; }
+    if (m && !S.views[h]){ name = m[1]; arg = m[2]; }
     const fn = S.views[name] || S.views.home;
     const main = $('#view');
     main.innerHTML = '';

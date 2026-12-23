@@ -7,15 +7,30 @@ export const lang = () => (S.lang === 'tr' ? 0 : 1);
 export const t = a => a[lang()];
 export const sessions = () => window.SESSIONS;
 export const extras = () => window.EXTRAS;
-export const allTalks = () => window.SESSIONS.concat(window.EXTRAS);
+export const others = () => window.OTHER_TALKS;
+export const allTalks = () => window.SESSIONS.concat(window.EXTRAS, window.OTHER_TALKS);
 export const talk = id => allTalks().find(x => x.id === id);
 export const who = x => (typeof x.speaker === 'string' ? x.speaker : x.speaker[lang()]);
-export const deck = x => (x.points.length ? `sunumlar/ozet-${x.id}-${S.lang}/index.html` : x.full ? `sunumlar/${x.full}/index.html` : null);
-export const cover = x => (x.points.length ? `covers/${x.id}-${S.lang}.jpg` : x.full ? `covers/${x.id}.jpg` : null);
+/* Asıl slaytlar varsa onlar açılır. Yalnız Türkçe aslı olan bir oturumun İngilizcesinde özet gösterilir. */
+export const original = x => (Array.isArray(x.full) ? x.full[lang()] : x.full);
+export const summary = x => (x.points.length ? `ozet-${x.id}-${S.lang}` : null);
+const chosen = x => (S.lang === 'en' && !Array.isArray(x.full) && summary(x)) || original(x) || summary(x);
+export const isSummary = x => chosen(x) === summary(x) && !!summary(x);
+export const deck = x => (chosen(x) ? `sunumlar/${chosen(x)}/index.html` : null);
+export const cover = x => (chosen(x) ? `covers/${chosen(x)}.jpg` : null);
 
-export const M = window.COURSE;
+/* Kademeler: modüller bu sırayla numaralanır. */
+export const LEVELS = [
+  { title: ['Temel', 'Foundations'], who: ['Laboratuvarda çalışan herkes için.', 'For everyone who works in a laboratory.'], ids: ['temeller', 'bilgi', 'korunma', 'mfa'] },
+  { title: ['Uygulayıcı', 'Practitioner'], who: ['Cihaz kullananlar, numune kabul ve araştırmacılar için.', 'For instrument users, sample reception and researchers.'], ids: ['varlik', 'hirsizlik', 'isbirligi', 'butunluk', 'yz'] },
+  { title: ['Uzman', 'Expert'], who: ['Yöneticiler, biyogüvenlik ve BT sorumluları için. Kilitsizdir, belgeyi etkilemez.', 'For managers, biosafety and IT leads. Unlocked, and it does not affect the certificate.'], ids: ['csf', 'olay'] }
+];
+const find = id => window.COURSE.find(m => m.id === id);
+export const M = [...LEVELS[0].ids, ...LEVELS[1].ids].map(find);
+window.COURSE = M;
 /* Uzman kademesi: temel eğitimden ve belgesinden bağımsız ilerler. */
 export const X = window.EXPERT;
+X.forEach((m, i) => { m.no = M.length + 1 + i; });
 export const QUIZ_N = 5, QUIZ_PASS = 4, FINAL_N = 20, FINAL_PASS = 15;
 const fresh = () => ({ read: {}, passed: {}, final: null, name: '' });
 export const state = Object.assign(fresh(), S.load('course', {}));
@@ -23,7 +38,7 @@ export const save = () => { S.save('course', state); S.sideProgress?.(); };
 export const reset = () => { Object.assign(state, fresh()); save(); };
 export const cards = m => window.LESSONS[m.id];
 export const readCount = m => cards(m).filter((_, i) => state.read[`${m.id}:${i}`]).length;
-export const unlocked = i => i === 0 || !!state.passed[M[i - 1].id];
+export const unlocked = i => i === 0 || !!state.passed[M[i - 1].id] || !!state.passed[M[i].id];
 export const allPassed = () => M.every(m => state.passed[m.id]);
 export const finalOk = () => !!state.final && state.final.score >= FINAL_PASS;
 export function progress(){

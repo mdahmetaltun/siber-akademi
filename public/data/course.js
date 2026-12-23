@@ -71,7 +71,7 @@ window.COURSE = [
   ['Acele isteyen bir ortak ham hasta verisi isterse?','A partner urgently wants raw patient data. You…','Durur; yetki, onam ve anlaşmayı kontrol ederim','Pause and check authority, consent and agreement','Hemen e-postayla yollarım','Email it at once','İsimleri silip yollarım','Remove names and send'],
   ['Güvenli veri paylaşımının sırası hangisine uyar?','Which fits safe data sharing?','Sınıflandır, onay al, en aza indir, güvenli aktar, kaydet','Classify, approve, minimise, transfer securely, record','Gönder, sonra sor','Send first, ask later','Tümünü kişisel buluta koy','Put everything in a personal cloud'],
   ['Araştırma güvenliğinin amacı nedir?','What is research security for?','İşbirliğini sürdürülebilir ve sorumlu kılmak','Keeping collaboration sustainable and responsible','Uluslararası işbirliğini bitirmek','Ending international collaboration','Yayın yapmayı engellemek','Preventing publication']]},
-{id:'yz', from:['yz'], tool:'yz',
+{id:'yz', from:['yz','corum-ai-rmf'], tool:'yz',
  title:['Yapay zekâyı sorumlu kullanmak','Using AI responsibly'],
  cards:[
   ['İlişki nedensellik değildir','Correlation is not causation','İki şey birlikte değişiyorsa gizli bir etken olabilir. Mekanizma iddiası deney ister.','If two things move together a hidden factor may be at work. Mechanistic claims need experiments.'],

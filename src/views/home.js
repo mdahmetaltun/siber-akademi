@@ -1,12 +1,12 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { startContours } from '../contours.ts';
-import { S, T, $, calm, cleanups, t, M, state, unlocked, nextStep, progress, ring, sessions, extras, cover, who, esc } from '../kit.js';
+import { S, T, $, calm, cleanups, t, M, state, unlocked, nextStep, progress, ring, sessions, others, cover, who, esc } from '../kit.js';
 
 S.view('home', main => {
   const n = nextStep();
   const words = S.lang === 'tr' ? ['Siber', 'biyo', 'güvenlik'] : ['Cyber', 'bio', 'security'];
-  const talks = sessions().concat(extras()).filter(cover);
+  const talks = others().concat(sessions()).filter(cover);
   main.innerHTML = `
   <section class="hero">
     <canvas class="field" aria-hidden="true"></canvas>
@@ -41,7 +41,7 @@ S.view('home', main => {
   </section>
 
   <section class="shelf">
-    <header class="sec-head"><h2 data-rise>${T('Çalıştayın sunumları','The workshop talks')}</h2><a href="#sunumlar">${T('Tümünü gör','See all')}</a></header>
+    <header class="sec-head"><h2 data-rise>${T('Sunumlar','The talks')}</h2><a href="#sunumlar">${T('Tümünü gör','See all')}</a></header>
     <div class="reel" tabindex="0">${talks.map(x => `<a class="talk" href="#sunum-${x.id}"><img src="${cover(x)}" alt="" loading="lazy" width="640" height="360"><strong>${esc(x.title[S.lang === 'tr' ? 0 : 1])}</strong><span>${esc(who(x))}</span></a>`).join('')}</div>
   </section>`;
 
