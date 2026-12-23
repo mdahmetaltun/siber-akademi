@@ -1,6 +1,6 @@
 # Siber Biyogüvenlik Akademi
 
-Laboratuvar siber biyogüvenliği için Türkçe/İngilizce eğitim portalı: sıralı 8 modül, sınavlar, tamamlama belgesi, sunumlar, araçlar ve NIST CSF 2.0 değerlendirmesi.
+Laboratuvar siber biyogüvenliği için Türkçe/İngilizce eğitim portalı: sıralı 9 modül, sınavlar, tamamlama belgesi, etkileşimli uygulamalı uzman kademesi, sunumlar, araçlar ve NIST CSF 2.0 değerlendirmesi.
 
 ## Çalıştırma
 
@@ -15,7 +15,8 @@ Yayın için: `npm run build` (çıktı `dist/`).
 
 ## Yapı
 - `src/` arayüz (`views/`, `style.css`)
-- `public/data/` ders, soru ve sunum verileri
+- `src/labs/` uzman kademesindeki etkileşimli uygulamalar
+- `public/data/` ders, soru ve sunum verileri (`uzman*.js` uzman kademesi)
 - `public/js/` yönlendirme, değerlendirme motoru, araçlar
 - `public/sunumlar/` slaytlar ve oynatıcı
-- `scripts/` kapak görselleri, uçtan uca deneme
+- `scripts/` kapak görselleri, uçtan uca denemeler (`e2e.cjs`, `e2e-uzman.cjs`)

@@ -1,10 +1,10 @@
-// Uçtan uca deneme. Kullanım: `npm run build && npx vite preview --port 4398`, sonra `node scripts/e2e.cjs <görüntü-klasörü>`.
+// Uçtan uca deneme. Kullanım: `npm run build && npx vite preview --port 4398`, sonra `node scripts/e2e.cjs <görüntü-klasörü> [d|m]` (d masaüstü, m mobil; ikisi aynı anda çalıştırılabilir).
 const { chromium } = require('playwright');
 const out = process.argv[2] || '.';
 const u = 'http://127.0.0.1:4398/';
 (async () => {
   const b = await chromium.launch(); const errs = [];
-  for (const [name, vp] of [['d', { width: 1440, height: 900 }], ['m', { width: 390, height: 844 }]]) {
+  for (const [name, vp] of [['d', { width: 1440, height: 900 }], ['m', { width: 390, height: 844 }]].filter(x => !process.argv[3] || x[0] === process.argv[3])) {
     const c = await b.newContext({ viewport: vp, acceptDownloads: true }); const p = await c.newPage(); p.setDefaultTimeout(8000);
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => ['error'].includes(m.type()) && errs.push(m.text())); p.on('response', r => r.status() >= 400 && errs.push(r.status() + ' ' + r.url()));
     let step = 'start';

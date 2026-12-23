@@ -14,6 +14,8 @@ export const deck = x => (x.points.length ? `sunumlar/ozet-${x.id}-${S.lang}/ind
 export const cover = x => (x.points.length ? `covers/${x.id}-${S.lang}.jpg` : x.full ? `covers/${x.id}.jpg` : null);
 
 export const M = window.COURSE;
+/* Uzman kademesi: temel eğitimden ve belgesinden bağımsız ilerler. */
+export const X = window.EXPERT;
 export const QUIZ_N = 5, QUIZ_PASS = 4, FINAL_N = 20, FINAL_PASS = 15;
 const fresh = () => ({ read: {}, passed: {}, final: null, name: '' });
 export const state = Object.assign(fresh(), S.load('course', {}));

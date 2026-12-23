@@ -1,7 +1,8 @@
 /* Eğitim: panel, odak modunda ders oynatıcısı, tek soruluk sınav ekranları, belge. */
 import { gsap } from 'gsap';
-import { S, T, $, esc, calm, cleanups, lang, t, talk, M, QUIZ_N, QUIZ_PASS, FINAL_N, FINAL_PASS, state, save, reset, cards, readCount, unlocked, allPassed, finalOk, progress, percent, nextStep, ring, shuffle } from '../kit.js';
+import { S, T, $, esc, calm, cleanups, lang, t, talk, M, X, QUIZ_N, QUIZ_PASS, FINAL_N, FINAL_PASS, state, save, reset, cards, readCount, unlocked, allPassed, finalOk, progress, percent, nextStep, ring, shuffle } from '../kit.js';
 import { richText, minutes } from '../text.js';
+import { mountLab, labName, resetLabs } from '../labs/index.js';
 import { paint, download, prepareDownloads, loadFonts } from './certificate.js';
 
 /* ---------- panel ---------- */
@@ -20,9 +21,12 @@ S.view('egitim', main => {
     ${row('egitim-final', allPassed(), finalOk(), M.length + 1, T('Final sınavı','Final exam'), finalOk() ? `${state.final.score}/${FINAL_N}` : `${FINAL_N} ${T('soru','questions')}`)}
     ${row('egitim-belge', finalOk(), false, M.length + 2, T('Tamamlama belgesi','Certificate of completion'), T('PNG olarak indirilir','Downloads as PNG'))}
   </ol>
+  <section class="expert"><h2>${T('Uzman kademesi','Expert level')}</h2>
+    <p>${T('Yöneticiler, biyogüvenlik ve BT sorumluları için. Sıra beklemeden açılır; temel eğitimin belgesini etkilemez. Yeni modüller eklenecek.','For managers, biosafety and IT leads. Open without waiting; it does not affect the certificate of the core course. More modules will follow.')}</p>
+    <ol class="syllabus">${X.map(m => row('egitim-' + m.id, true, state.passed[m.id], m.no, t(m.title), `${cards(m).length} ${T('ders','lessons')}, ${minutes(cards(m))} ${T('dk okuma','min reading')}, ${cards(m).filter(c => c[4]).length} ${T('uygulama','exercises')}`)).join('')}</ol></section>
   <p class="fine">${T('İlerleme yalnız bu tarayıcıda saklanır.','Progress is stored only in this browser.')} <button type="button" class="link" id="reset">${T('Sıfırla','Reset')}</button></p>`;
   let armed = false;
-  $('#reset', main).onclick = e => { if (!armed) { armed = true; e.target.textContent = T('Silmek için yeniden tıklayın','Click again to erase'); return; } reset(); S.route(); };
+  $('#reset', main).onclick = e => { if (!armed) { armed = true; e.target.textContent = T('Silmek için yeniden tıklayın','Click again to erase'); return; } reset(); resetLabs(); S.route(); };
 });
 
 /* ---------- ortak: odak sahnesi ---------- */
@@ -55,7 +59,7 @@ function exam(st, pool, instant, done){
     st.count.textContent = `${T('Soru','Question')} ${at + 1}/${qs.length}`;
     st.segments(qs.length, at, i => qs[i].pick !== null);
     st.body.innerHTML = `<h2 class="question" tabindex="-1">${esc(x.q[k])}</h2><div class="answers">${x.order.map((o, i) => `<button type="button" data-o="${o}" class="answer ${x.pick === o ? 'picked' : ''} ${instant && answered ? (o === 0 ? 'good' : x.pick === o ? 'bad' : '') : ''}" ${instant && answered ? 'disabled' : ''} aria-pressed="${x.pick === o}"><kbd>${i + 1}</kbd><span>${esc(x.q[2 + o * 2 + k])}</span></button>`).join('')}</div>
-      ${instant && answered ? `<p class="verdict" role="status">${x.pick === 0 ? T('Doğru.','Correct.') : T('Doğrusu yeşil işaretli.','The correct answer is marked in green.')}</p>` : ''}`;
+      ${instant && answered ? `<p class="verdict" role="status">${x.pick === 0 ? T('Doğru.','Correct.') : T('Doğrusu yeşil işaretli.','The correct answer is marked in green.')}${x.q[8] ? ` <span>${esc(x.q[8 + k])}</span>` : ''}</p>` : ''}`;
     st.nav.innerHTML = `<button type="button" class="btn" data-prev ${at === 0 ? 'disabled' : ''}>${T('Önceki','Back')}</button><button type="button" class="btn solid" data-next ${answered ? '' : 'disabled'}>${at === qs.length - 1 ? T('Bitir','Finish') : T('Sonraki','Next')}</button>`;
   };
   const pick = o => { const x = qs[at]; if (instant && x.pick !== null) return; x.pick = o; show(); $('[data-next]', st.nav).focus(); };
@@ -79,11 +83,13 @@ function result(st, ok, score, total, text, actions){
 }
 
 /* ---------- modül ---------- */
-M.forEach((m, mi) => S.view('egitim-' + m.id, main => {
-  if (!unlocked(mi)) { location.hash = 'egitim'; return; }
+M.concat(X).forEach((m, mi) => S.view('egitim-' + m.id, main => {
+  const expert = !!m.no, n = m.n || QUIZ_N, pass = m.pass || QUIZ_PASS;
+  if (!expert && !unlocked(mi)) { location.hash = 'egitim'; return; }
   const cs = cards(m), k = lang();
-  const st = stage(main, `${mi + 1}. ${t(m.title)}`, 'egitim');
-  let at = Math.max(0, cs.findIndex((_, i) => !state.read[`${m.id}:${i}`])), mode = 'lesson';
+  const st = stage(main, `${m.no || mi + 1}. ${t(m.title)}`, 'egitim');
+  let at = cs.findIndex((_, i) => !state.read[`${m.id}:${i}`]), mode = 'lesson';
+  if (at < 0) at = cs.length - 1;
   if (state.passed[m.id]) at = 0;
   const isRead = i => !!state.read[`${m.id}:${i}`];
   const card = () => {
@@ -92,7 +98,8 @@ M.forEach((m, mi) => S.view('egitim-' + m.id, main => {
     st.count.textContent = `${T('Ders','Lesson')} ${at + 1}/${cs.length}`;
     st.segments(cs.length, at, isRead);
     st.body.innerHTML = `<div class="reader"><nav class="toc" aria-label="${T('Bu modülün dersleri','Lessons in this module')}"><ol>${cs.map((x, i) => `<li><button type="button" data-goto="${i}" class="${i === at ? 'at' : ''} ${isRead(i) ? 'read' : ''}" ${i === at ? 'aria-current="true"' : ''}>${esc(x[k])}</button></li>`).join('')}</ol></nav>
-      <article class="lesson-text c${at % 3}"><span class="big-num" aria-hidden="true">${at + 1}</span><h2 tabindex="-1">${esc(c[k])}</h2>${richText(c[2 + k])}</article></div>`;
+      <article class="lesson-text c${at % 3}"><span class="big-num" aria-hidden="true">${at + 1}</span><h2 tabindex="-1">${esc(c[k])}</h2>${richText(c[2 + k])}${c[4] ? `<section class="lab" aria-label="${labName(c[4])}"><h3>${labName(c[4])}</h3><div class="lab-body"></div></section>` : ''}</article></div>`;
+    if (c[4]) mountLab(c[4], $('.lab-body', st.body));
     const last = at === cs.length - 1;
     st.nav.innerHTML = `<button type="button" class="btn" data-back ${at === 0 ? 'disabled' : ''}>${T('Önceki','Back')}</button><button type="button" class="btn solid" data-fwd>${last ? T('Okudum, sınava geç','Read, go to the quiz') : T('Okudum, sonraki','Read, next')}</button>`;
   };
@@ -101,20 +108,20 @@ M.forEach((m, mi) => S.view('egitim-' + m.id, main => {
     st.count.textContent = '';
     st.segments(cs.length, -1, isRead);
     const talks = m.from.map(id => talk(id)).filter(Boolean);
-    st.body.innerHTML = `<div class="result"><h2 tabindex="-1">${T('Sınav zamanı','Quiz time')}</h2><p>${T(`${QUIZ_N} soru. Geçmek için ${QUIZ_PASS} doğru; deneme sınırı yok.`, `${QUIZ_N} questions. ${QUIZ_PASS} correct to pass; unlimited attempts.`)}</p>
+    st.body.innerHTML = `<div class="result"><h2 tabindex="-1">${T('Sınav zamanı','Quiz time')}</h2><p>${T(`${n} soru. Geçmek için ${pass} doğru; deneme sınırı yok.`, `${n} questions. ${pass} correct to pass; unlimited attempts.`)}</p>
       <p class="more">${talks.map(x => `<a href="#sunum-${x.id}">${T('Slaytlar','Slides')}: ${esc(x.title[k])}</a>`).join('')}<a href="#arac-${m.tool}">${T('Uygulama aracı','Practice tool')}</a></p></div>`;
     st.nav.innerHTML = `<button type="button" class="btn" data-review>${T('Derslere dön','Back to the lessons')}</button><button type="button" class="btn solid" data-quiz>${T('Sınava başla','Start the quiz')}</button>`;
     st.enter(1);
   };
   const quiz = () => {
     mode = 'quiz';
-    exam(st, shuffle(m.q).slice(0, QUIZ_N), true, score => {
+    exam(st, shuffle(m.q).slice(0, n), true, score => {
       mode = 'result';
-      const ok = score >= QUIZ_PASS;
+      const ok = score >= pass;
       if (ok) { state.passed[m.id] = true; save(); }
-      const next = mi + 1 < M.length ? 'egitim-' + M[mi + 1].id : 'egitim-final';
-      result(st, ok, score, QUIZ_N, ok ? T('Modülü geçtiniz','Module passed') : T('Bu kez olmadı','Not this time'),
-        ok ? `<a class="btn" href="#egitim">${T('Panele dön','Back to the path')}</a><a class="btn solid" href="#${next}">${mi + 1 < M.length ? T('Sonraki modül','Next module') : T('Final sınavı','Final exam')}</a>`
+      const next = expert ? 'egitim' : mi + 1 < M.length ? 'egitim-' + M[mi + 1].id : 'egitim-final';
+      result(st, ok, score, n, ok ? T('Modülü geçtiniz','Module passed') : T('Bu kez olmadı','Not this time'),
+        ok ? `<a class="btn" href="#egitim">${T('Panele dön','Back to the path')}</a>${expert ? '' : `<a class="btn solid" href="#${next}">${mi + 1 < M.length ? T('Sonraki modül','Next module') : T('Final sınavı','Final exam')}</a>`}`
            : `<button type="button" class="btn" data-review>${T('Dersleri yeniden oku','Reread the lessons')}</button><button type="button" class="btn solid" data-quiz>${T('Yeniden dene','Try again')}</button>`);
     });
   };

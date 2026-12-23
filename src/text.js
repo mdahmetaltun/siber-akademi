@@ -1,6 +1,7 @@
 /* Ders metinlerinin küçük biçimini HTML'e çevirir: paragraf, madde, vaka kutusu, tablo, **kalın**. */
 const esc = window.esc;
-const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 const row = l => l.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
 
 export function richText(src){
