@@ -13,7 +13,10 @@ window.SESSIONS=[
   ],
   "points": [],
   "ask": null,
-  "full": "sivas-acilis-ve-on-test",
+  "full": [
+   "sivas-acilis-ve-on-test",
+   "sivas-opening-and-pre-test"
+  ],
   "pending": false
  },
  {
@@ -103,8 +106,9 @@ window.SESSIONS=[
    "Sabah geldiniz, ortak veriye erişilemiyor. Ne yaparsınız, kimi ararsınız, neyi yapmazsınız?",
    "You arrive and shared data is unreachable. What do you do, whom do you call, what do you avoid?"
   ],
-  "full": null,
-  "pending": false
+  "full": "merey-information-security-cyber-risks",
+  "pending": false,
+  "en": true
  },
  {
   "id": "varlik",
@@ -190,7 +194,10 @@ window.SESSIONS=[
    "Laboratuvarınızdan bir şey kopyalansa bunu nasıl fark ederdiniz?",
    "If something were copied from your laboratory, how would you notice?"
   ],
-  "full": "sivas-biyoteknolojiyi-siber-hirsizliktan-korumak",
+  "full": [
+   "sivas-biyoteknolojiyi-siber-hirsizliktan-korumak",
+   "sivas-securing-biotechnology-from-cybertheft"
+  ],
   "pending": false
  },
  {
@@ -407,7 +414,10 @@ window.SESSIONS=[
   ],
   "points": [],
   "ask": null,
-  "full": "sivas-yeterlik-kontrolu-ve-kapanis",
+  "full": [
+   "sivas-yeterlik-kontrolu-ve-kapanis",
+   "sivas-competency-check-and-closing"
+  ],
   "pending": false
  }
 ];
