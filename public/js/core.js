@@ -4,12 +4,18 @@
   window.APP = S;
 
   /* ---------- storage ---------- */
+  /* Giriş yapan kullanıcının ilerlemesi uid'ye göre ayrı anahtarlarda tutulur.
+     Dil ve tema cihaz genelidir. */
+  S.uid = '';
+  try { S.uid = localStorage.getItem('cbs.uid') || ''; } catch(e){}
+  const DEVICE = { lang: 1, theme: 1 };
+  const storeKey = k => DEVICE[k] ? 'cbs.' + k : 'cbs.' + (S.uid ? 'u.' + S.uid + '.' : '') + k;
   S.load = function(key, fallback){
-    try { const v = localStorage.getItem('cbs.' + key); return v ? JSON.parse(v) : fallback; }
+    try { const v = localStorage.getItem(storeKey(key)); return v ? JSON.parse(v) : fallback; }
     catch(e){ return fallback; }
   };
   S.save = function(key, val){
-    try { localStorage.setItem('cbs.' + key, JSON.stringify(val)); } catch(e){}
+    try { localStorage.setItem(storeKey(key), JSON.stringify(val)); } catch(e){}
   };
 
   /* ---------- language ---------- */
@@ -55,7 +61,7 @@
   ];
   S.scaleColor = function(v){
     if (v == null || isNaN(v)) return 'var(--na)';
-    const stops = ['#c8453a','#e0813a','#d9b23c','#5fa36b','#1f7a5a'];
+    const stops = ['#D9136A','#FF8A4C','#FFB627','#19C9B8','#087F72'];
     return stops[Math.max(0, Math.min(4, Math.round(v)))];
   };
 
@@ -113,10 +119,9 @@
   ];
   S.renderNav = function(){
     $('nav.main').innerHTML = S.NAV.map(([k, l]) => `<a href="#${k}">${esc(T(l))}</a>`).join('');
-    $('#brand-text').textContent = T('Siber Biyogüvenlik','Cyberbiosecurity');
     $('#foot').innerHTML = T(
-      'Sivas Cumhuriyet Üniversitesi · Laboratuvar Siber Biyogüvenlik Projesi · Health Security Partners desteğiyle. İçerik eğitim amaçlıdır; resmi bir NIST değerlendirmesi ya da hukuki görüş değildir.',
-      'Sivas Cumhuriyet University · Laboratory Cyberbiosecurity Project · supported by Health Security Partners. Content is for education; it is not an official NIST assessment or legal advice.');
+      'Siber Biyogüvenlik Akademi. İçerik eğitim amaçlıdır; resmi bir NIST değerlendirmesi ya da hukuki görüş değildir.',
+      'Cyberbiosecurity Academy. Content is for education; it is not an official NIST assessment or legal advice.');
   };
 
   window.addEventListener('hashchange', () => S.route());

@@ -1,4 +1,6 @@
 /* Görünümlerin ortak kullandığı yardımcılar ve ders durumu. */
+import { PATHS, META } from './content.js';
+export { PATHS, META };
 export const S = window.APP;
 export const { T, esc, $, $$ } = window;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,13 +47,15 @@ export const TRACKS = {
   core: { key: 'final', mods: M, n: 20, pass: 15, per: 2, exam: 'egitim-final', cert: 'egitim-belge' },
   expert: { key: 'xfinal', mods: X, n: 24, pass: 18, per: 3, exam: 'egitim-uzman-final', cert: 'egitim-uzman-belge' }
 };
-const fresh = () => ({ read: {}, passed: {}, final: null, xfinal: null, name: '' });
+const fresh = () => ({ read: {}, passed: {}, final: null, xfinal: null, name: '', path: '', feedback: {} });
 export const state = Object.assign(fresh(), S.load('course', {}));
+if (!state.feedback || typeof state.feedback !== 'object') state.feedback = {};
 export const save = () => { S.save('course', state); S.sideProgress?.(); };
 export const reset = () => { Object.assign(state, fresh()); save(); };
 export const cards = m => window.LESSONS[m.id];
 export const readCount = m => cards(m).filter((_, i) => state.read[`${m.id}:${i}`]).length;
-export const unlocked = i => i === 0 || !!state.passed[M[i - 1].id] || !!state.passed[M[i].id];
+export const pathMods = id => PATHS.find(p => p.id === id)?.mods || [];
+export const unlocked = i => i === 0 || !!state.passed[M[i - 1].id] || !!state.passed[M[i].id] || pathMods(state.path).includes(M[i].id);
 export const allPassed = (tr = TRACKS.core) => tr.mods.every(m => state.passed[m.id]);
 export const finalOk = (tr = TRACKS.core) => !!state[tr.key] && state[tr.key].score >= tr.pass;
 export function progress(){
@@ -61,6 +65,10 @@ export function progress(){
 }
 export const percent = n => (lang() === 0 ? `%${n}` : `${n}%`);
 export const nextStep = () => {
+  /* Seçili rolde yolun sıradaki modülü önce önerilir. */
+  const path = PATHS.find(p => p.id === state.path);
+  const nextInPath = path && path.mods.map(id => M.find(m => m.id === id) || X.find(m => m.id === id)).filter(Boolean).find(m => !state.passed[m.id]);
+  if (nextInPath) return { href: `egitim-${nextInPath.id}`, title: t(nextInPath.title), label: progress() ? T('Devam et','Continue') : T('Eğitime başla','Start the course'), i: M.indexOf(nextInPath), path: true };
   const i = M.findIndex(m => !state.passed[m.id]);
   if (i >= 0) return { href: `egitim-${M[i].id}`, title: t(M[i].title), label: progress() ? T('Devam et','Continue') : T('Eğitime başla','Start the course'), i };
   if (!finalOk()) return { href: 'egitim-final', title: T('Final sınavı','Final exam'), label: T('Sınava gir','Take the exam'), i: M.length };

@@ -1,15 +1,22 @@
-import '@fontsource-variable/bricolage-grotesque/standard.css';
-import '@fontsource-variable/source-serif-4';
+import '@fontsource-variable/sora';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
 import './style.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
-import { createIcons, House, GraduationCap, Presentation, Wrench, ClipboardCheck, Info, Sun, Moon } from 'lucide';
-import { S, T, $, $$, calm, cleanups } from './kit.js';
+import { createIcons, House, GraduationCap, Presentation, Wrench, ClipboardCheck, Info, Sun, Moon, LogOut, Layout } from 'lucide';
+import { S, T, esc, $, $$, calm, cleanups, state, save } from './kit.js';
+import {
+  auth, onAuthStateChanged, signOut, getRedirectResult, userInfo, updateProfile
+} from './firebase.js';
+import { emblem, wordmark } from './emblem.js';
 import './views/home.js';
 import './views/course.js';
 import './views/talks.js';
+import './views/auth.js';
+import './views/gapboard.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -18,18 +25,70 @@ const NAV = [
   ['egitim', ['Eğitim','Course'], 'graduation-cap'],
   ['sunumlar', ['Sunumlar','Talks'], 'presentation'],
   ['araclar', ['Araçlar','Tools'], 'wrench'],
+  ['gapboard', ['Gap Analizi','Gap Analysis'], 'layout'],
   ['degerlendirme', ['Değerlendir','Assess'], 'clipboard-check'],
   ['hakkinda', ['Hakkında','About'], 'info']
 ];
-const icons = () => createIcons({ icons: { House, GraduationCap, Presentation, Wrench, ClipboardCheck, Info, Sun, Moon } });
+const icons = () => createIcons({ icons: { House, GraduationCap, Presentation, Wrench, ClipboardCheck, Info, Sun, Moon, LogOut, Layout } });
 const section = h => h.startsWith('egitim') ? 'egitim' : h.startsWith('sunum') ? 'sunumlar' : h.startsWith('arac') ? 'araclar' : h === 'rapor' ? 'degerlendirme' : h;
+
+/* Yan menüdeki marka: canlandırılan amblem + tema uyumlu kelime markası. */
+const sideBrand = $('.brand');
+if (sideBrand) sideBrand.innerHTML = emblem('emblem-brand') + wordmark();
+
+/* ---------- kimlik doğrulama ---------- */
+S.authReady = false;
+S.user = null;
+onAuthStateChanged(auth, user => {
+  const uid = user ? user.uid : '';
+  let stored = '';
+  try { stored = localStorage.getItem('cbs.uid') || ''; } catch(e){}
+  /* Kullanıcı değiştiyse ilerleme ve belge durumu temiz bir sayfa yüklemesiyle ayrılır. */
+  if (stored !== uid) {
+    try { localStorage.setItem('cbs.uid', uid); } catch(e){}
+    location.reload();
+    return;
+  }
+  S.user = userInfo(user);
+  S.authReady = true;
+  /* Yeni kayıtta ad, yeniden yükleme tamamlanınca profile ve belgeye işlenir. */
+  let pending = '';
+  try { pending = localStorage.getItem('cbs.pendingName') || ''; } catch(e){}
+  if (pending) {
+    try { localStorage.removeItem('cbs.pendingName'); } catch(e){}
+    if (S.user && !S.user.name) {
+      S.user.name = pending;
+      if (auth.currentUser) updateProfile(auth.currentUser, { displayName: pending }).catch(() => {});
+    }
+  }
+  if (S.user && S.user.name && !state.name) { state.name = S.user.name; save(); }
+  S.renderNav();
+  S.route();
+});
+getRedirectResult(auth).catch(() => {});
+
+/* ---------- yan menü ---------- */
+function renderUser(){
+  const foot = $('.side-foot'); if (!foot) return;
+  let box = $('.side-user', foot);
+  if (!box) { box = document.createElement('div'); box.className = 'side-user'; foot.prepend(box); }
+  if (!S.user) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  const nm = (S.user.name || S.user.email.split('@')[0] || '?').trim();
+  const initial = nm.charAt(0).toLocaleUpperCase(S.lang === 'tr' ? 'tr-TR' : 'en-US');
+  box.innerHTML = `<span class="avatar" aria-hidden="true">${esc(initial)}</span><span class="who"><strong>${esc(nm)}</strong><small>${esc(S.user.email)}</small></span><button type="button" class="icon-btn" id="logout" aria-label="${T('Çıkış yap','Sign out')}" title="${T('Çıkış yap','Sign out')}"><i data-lucide="log-out" aria-hidden="true"></i></button>`;
+  $('#logout', box).onclick = async ev => {
+    const b = ev.currentTarget; b.disabled = true;
+    try { await signOut(auth); } catch(e){ b.disabled = false; }
+  };
+}
 
 S.renderNav = () => {
   $('nav.main').innerHTML = NAV.map(([k, l, ic]) => `<a href="#${k}"><i data-lucide="${ic}" aria-hidden="true"></i><span>${T(...l)}</span></a>`).join('');
-  $('#brand-text').textContent = T('Siber Biyogüvenlik', 'Cyberbiosecurity');
-  $('#foot').textContent = T('Sivas Cumhuriyet Üniversitesi, Laboratuvar Siber Biyogüvenlik Projesi. Health Security Partners desteğiyle. İçerik eğitim amaçlıdır; resmî bir NIST değerlendirmesi ya da hukuki görüş değildir.',
-    'Sivas Cumhuriyet University, Laboratory Cyberbiosecurity Project. Supported by Health Security Partners. Content is educational; it is not an official NIST assessment or legal advice.');
+  $('#foot').textContent = T('Siber Biyogüvenlik Akademi. İçerik eğitim amaçlıdır; resmî bir NIST değerlendirmesi ya da hukuki görüş değildir.',
+    'Cyberbiosecurity Academy. Content is educational; it is not an official NIST assessment or legal advice.');
   themeButton();
+  renderUser();
 };
 
 /* tema */
@@ -60,9 +119,24 @@ const route = S.route;
 function draw(){
   cleanups.splice(0).forEach(f => f());
   ScrollTrigger.getAll().forEach(t => t.kill());
-  const h = (location.hash || '#home').slice(1) || 'home';
-  document.body.dataset.view = section(h);
-  document.body.classList.toggle('focus', /^egitim-(?!(uzman-)?belge)/.test(h));
+  let h = (location.hash || '#home').slice(1) || 'home';
+  const authed = S.authReady && !!S.user;
+  if (authed && h === 'giris') { history.replaceState(null, '', '#home'); h = 'home'; }
+  document.body.dataset.view = authed ? section(h) : 'giris';
+  document.body.classList.toggle('focus', authed && /^egitim-(?!(uzman-)?belge)/.test(h));
+  document.body.classList.toggle('guest', !authed);
+
+  if (!S.authReady) {
+    $('#view').innerHTML = `<div class="auth-loading" role="status">${emblem('emblem-loading')}<p>${T('Yükleniyor…','Loading…')}</p></div>`;
+    return;
+  }
+  if (!S.user) {
+    $$('nav.main a').forEach(a => { a.classList.remove('on'); a.removeAttribute('aria-current'); });
+    S.views.giris($('#view'));
+    lenis?.scrollTo(0, { immediate: true });
+    return;
+  }
+
   route();
   $$('nav.main a').forEach(a => { const on = a.getAttribute('href').slice(1) === section(h); a.classList.toggle('on', on); on ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'); });
   lenis?.scrollTo(0, { immediate: true });

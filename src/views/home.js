@@ -1,23 +1,24 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { startContours } from '../contours.ts';
-import { S, T, $, calm, cleanups, t, M, X, state, unlocked, nextStep, progress, ring, sessions, others, cover, who, esc } from '../kit.js';
+import { S, T, $, calm, cleanups, t, M, X, PATHS, state, unlocked, nextStep, progress, ring, sessions, others, cover, who, esc } from '../kit.js';
 
 S.view('home', main => {
   const n = nextStep();
+  const activePath = PATHS.find(p => p.id === state.path);
   const words = S.lang === 'tr' ? ['Siber', 'biyo', 'güvenlik'] : ['Cyber', 'bio', 'security'];
   const talks = others().concat(sessions()).filter(cover);
   main.innerHTML = `
   <section class="hero">
     <canvas class="field" aria-hidden="true"></canvas>
     <div class="hero-main">
-      <p class="hero-place">${T('Sivas Cumhuriyet Üniversitesi, açık eğitim','Sivas Cumhuriyet University, open course')}</p>
+      <p class="hero-place">${T('Laboratuvar siber biyogüvenliği · açık eğitim','Laboratory cyberbiosecurity · open course')}</p>
       <h1 aria-label="${words.join('')}">${words.map((w, i) => `<span class="w${i}" data-split aria-hidden="true">${w}</span>`).join('')}</h1>
       <p class="hero-lead">${T('Laboratuvarınızdaki numuneyi, veriyi ve cihazı korumayı on yedi modülde öğrenin, sınavları geçin, belgelerinizi alın.','Learn to protect samples, data and instruments in your laboratory in seventeen modules, pass the exams and get your certificates.')}</p>
     </div>
     <a class="continue" href="#${n.href}">
       ${ring(progress(), 110)}
-      <span><small>${progress() ? T('Kaldığınız yer','Where you left off') : T('İlk adım','First step')}</small><strong>${esc(n.title)}</strong><b class="btn solid">${n.label}</b></span>
+      <span><small>${activePath && n.path ? `${T('Yolunuz','Your path')} · ${esc(t(activePath.title))}` : progress() ? T('Kaldığınız yer','Where you left off') : T('İlk adım','First step')}</small><strong>${esc(n.title)}</strong><b class="btn solid">${n.label}</b></span>
     </a>
   </section>
 
@@ -33,7 +34,7 @@ S.view('home', main => {
   </section>
 
   <section class="outcome">
-    <h2 data-rise>${T('Sivas’ta iki günde sınıfın doğru yanıtı','Correct answers in the Sivas class over two days')}</h2>
+    <h2 data-rise>${T('İki günde sınıfın doğru yanıtı','Correct answers in class over two days')}</h2>
     <div class="numbers">
       <p data-rise><b data-n="52.1"></b><span>${T('çalıştaydan önce','before the workshop')}</span></p>
       <p data-rise><b data-n="81.7"></b><span>${T('çalıştaydan sonra','after the workshop')}</span></p>

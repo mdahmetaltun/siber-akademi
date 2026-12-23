@@ -1,0 +1,39 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "provider": {
+        "lmstudio": {
+            "npm": "@ai-sdk/openai-compatible",
+            "name": "LM Studio (Local)",
+            "options": {
+                "baseURL": "http://127.0.0.1:1234/v1"
+            },
+            "models": {
+                "qwen/qwen4-35b-a3b": {
+                    "name": "Qwen 4 35B A3B"
+                },
+                "qwen/qwen3.8-27b": {
+                    "name": "Qwen 3.8 27B"
+                },
+                "qwen3.8-27b-obliterated": {
+                    "name": "Qwen 3.8 27B Obliterated"
+                },
+                "google/gemma-4-e4b": {
+                    "name": "Gemma 4 E4B"
+                },
+                "zai-org/glm-4.6v-flash": {
+                    "name": "GLM 4.6V Flash"
+                },
+                "thinkingmachines/inkling-2-mini": {
+                    "name": "Inkling 2 Mini"
+                },
+                "cyber-ornith-1.5-9b-obliterated-i1": {
+                    "name": "Cyber Ornith 1.5 9B"
+                },
+                "mythomax-l2-13b": {
+                    "name": "MythoMax L2 13B"
+                }
+            }
+        }
+    },
+    "model": "lmstudio/qwen/qwen4-35b-a3b"
+}

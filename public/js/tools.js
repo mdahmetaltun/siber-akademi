@@ -305,6 +305,7 @@
   }
 
   const TOOLS = [
+    ['gap-board',['Gap Board: NIST açık analizi oyunu','Gap Board: NIST gap analysis game'],['Grupça oynanan senaryo oyunu. 12 ipucuyu sınıflayın, 6 alanı puanlayın, en kritik açıkları ve düzeltmeleri belirleyin.','A group scenario game. Sort 12 clues, score 6 domains, and pick the top gaps and fixes.'],'/araclar/gap-board/index.html'],
     ['varlik',['Varlık haritası ve risk','Asset map and risk'],['Varlıklarınızı yazın, risk cümlesi kurun, matrise yerleştirin.','List assets, write risk statements, place them on a matrix.'],assets],
     ['tatbikat',['Olay tatbikatı','Incident drill'],['Dört senaryoda karar verin, sonucunu görün.','Make decisions in four scenarios and see what follows.'],drill],
     ['oltalama',['Oltalamayı tanı','Spot the phishing'],['Altı e-postayı ayırt edin.','Judge six emails.'],phishing],
@@ -318,12 +319,17 @@
     ['sozluk',['Sözlük','Glossary'],['Temel terimler, iki dilde.','Key terms in both languages.'],glossary]
   ];
   S.view('araclar', main => {
-    main.innerHTML = `<section class="prog page"><div class="wrap"><h1>${t(['Araçlar','Tools'])}</h1><p>${t(['Yazdıklarınız yalnız bu tarayıcıda kalır.','What you type stays in this browser only.'])}</p>
+    main.innerHTML = `<section class="prog page"><div class="wrap"><h1>${t(['Araçlar','Tools'])}</h1><p>${t(['Yazdıklarınız yalnız bu tarayıcıda kalır. Araçlar birbirinden bağımsız çalışır.','What you type stays in this browser only. Each tool works independently.'])}</p>
       <ul class="toolgrid">${TOOLS.map(([id,n,d]) => `<li><a href="#arac-${id}"><b>${t(n)}</b><span>${t(d)}</span></a></li>`).join('')}</ul></div></section>`;
   });
   S.view('arac', (main, id) => {
     const tool = TOOLS.find(x => x[0] === id) || TOOLS[0];
+    const body = tool[3];
+    if (typeof body === 'string') {
+      main.innerHTML = `<section class="s-head tool-head"><div class="wrap"><p><a href="#araclar">${t(['Tüm araçlar','All tools'])}</a> · <a href="${esc(body)}" target="_blank" rel="noopener">${t(['Yeni sekmede aç','Open in new tab'])}</a></p><h1>${t(tool[1])}</h1><p>${t(tool[2])}</p></div></section><section class="tool-embed"><iframe src="${esc(body)}" title="${esc(t(tool[1]))}" loading="lazy"></iframe></section>`;
+      return;
+    }
     main.innerHTML = `<section class="s-head tool-head"><div class="wrap"><p><a href="#araclar">${t(['Tüm araçlar','All tools'])}</a></p><h1>${t(tool[1])}</h1></div></section><section><div class="wrap narrow"><div class="toolbox"></div></div></section>`;
-    tool[3]($('.toolbox', main));
+    body($('.toolbox', main));
   });
 })();

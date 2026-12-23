@@ -21,6 +21,10 @@ export function richText(src){
       const [name, caption] = block.slice(7).split('|');
       return `<figure class="film"><video src="sunumlar/_media/${esc(name)}.mp4" controls muted playsinline preload="metadata"></video><figcaption>${inline(caption)}</figcaption></figure>`;
     }
+    if (lines[0].startsWith('!visual ')) {
+      const [name, caption] = block.slice(8).split('|');
+      return `<figure class="visual-figure" data-visual="${esc(name.trim())}"><figcaption>${caption ? inline(caption) : ''}</figcaption></figure>`;
+    }
     if (lines[0].startsWith('> ')) {
       const [title, ...rest] = block.slice(2).split(' :: ');
       return `<aside class="case"><b>${inline(title)}</b><p>${inline(rest.join(' :: '))}</p></aside>`;

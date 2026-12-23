@@ -1,7 +1,8 @@
 /* Eğitim: panel, odak modunda ders oynatıcısı, tek soruluk sınav ekranları, belge. */
 import { gsap } from 'gsap';
-import { S, T, $, esc, calm, cleanups, lang, t, talk, M, X, LEVELS, QUIZ_N, QUIZ_PASS, TRACKS, state, save, reset, cards, readCount, unlocked, allPassed, finalOk, progress, percent, nextStep, ring, shuffle } from '../kit.js';
+import { S, T, $, esc, calm, cleanups, lang, t, talk, M, X, LEVELS, QUIZ_N, QUIZ_PASS, TRACKS, state, save, reset, cards, readCount, unlocked, pathMods, PATHS, META, allPassed, finalOk, progress, percent, nextStep, ring, shuffle } from '../kit.js';
 import { richText, minutes } from '../text.js';
+import { sceneFor, figureHTML, mountVisuals, disposeVisuals } from '../visuals/index.js';
 import { mountLab, labName, resetLabs } from '../labs/index.js';
 import { paint, download, prepareDownloads, loadFonts } from './certificate.js';
 
@@ -17,19 +18,39 @@ const ABOUT = {
   yz: ['Yapay zekâ çıktısını doğrulamak, veriyi korumak, çift kullanım.','Checking AI output, protecting data, dual use.']
 };
 
+const FB = [['up', ['Evet', 'Yes']], ['part', ['Kısmen', 'Partly']], ['down', ['Hayır', 'No']]];
+
 /* ---------- panel ---------- */
 S.view('egitim', main => {
   const n = nextStep();
-  const row = (href, open, done, no, title, about, meta, talks = []) => `<li class="${done ? 'done' : open ? 'open' : 'locked'}">${open ? `<a href="#${href}">` : '<div>'}<span class="num">${done ? '✓' : no}</span><span class="row-main"><strong>${esc(title)}</strong>${about ? `<span>${esc(about)}</span>` : ''}</span><small>${meta}</small>${open ? '</a>' : '</div>'}${talks.length ? `<p class="row-talks">${T('Slaytlar','Slides')}: ${talks.map(x => `<a href="#sunum-${x.id}">${esc(t(x.title))}</a>`).join('')}</p>` : ''}</li>`;
+  const activePath = PATHS.find(p => p.id === state.path);
+  const modOf = id => M.find(m => m.id === id) || X.find(m => m.id === id);
+  const modNo = m => m.no || M.indexOf(m) + 1;
+  const row = (href, open, done, no, title, about, meta, talks = [], extra = '') => `<li class="${done ? 'done' : open ? 'open' : 'locked'}${extra ? ' ' + extra : ''}">${open ? `<a href="#${href}">` : '<div>'}<span class="num">${done ? '✓' : no}</span><span class="row-main"><strong>${esc(title)}</strong>${about ? `<span>${esc(about)}</span>` : ''}</span><small>${meta}</small>${open ? '</a>' : '</div>'}${talks.length ? `<p class="row-talks">${T('Slaytlar','Slides')}: ${talks.map(x => `<a href="#sunum-${x.id}">${esc(t(x.title))}</a>`).join('')}</p>` : ''}</li>`;
   const moduleRow = id => {
     const i = M.findIndex(m => m.id === id), m = i < 0 ? X.find(x => x.id === id) : M[i], open = i < 0 || unlocked(i);
     const labs = cards(m).filter(c => c[4]).length;
-    const size = `${cards(m).length} ${T('ders','lessons')}${labs ? `, ${labs} ${T('uygulama','exercises')}` : ''}, ${minutes(cards(m))} ${T('dk','min')}`;
-    return row('egitim-' + m.id, open, state.passed[m.id], m.no || i + 1, t(m.title), t(m.blurb || ABOUT[m.id]), state.passed[m.id] ? T('Geçildi','Passed') : open ? size : T(`${i}. modülden sonra açılır`, `Opens after module ${i}`), m.from.map(talk).filter(Boolean));
+    const meta = META[m.id], inPath = pathMods(state.path).includes(m.id);
+    const size = `${cards(m).length} ${T('ders','lessons')}${labs ? `, ${labs} ${T('uygulama','exercises')}` : ''}, ~${meta?.min || minutes(cards(m))} ${T('dk','min')}`;
+    const status = state.passed[m.id] ? T('Geçildi','Passed') : open ? `${inPath ? T('Yolunuzda · ','In your path · ') : ''}${size}` : T(`${i}. modülden sonra açılır`, `Opens after module ${i}`);
+    return row('egitim-' + m.id, open, state.passed[m.id], modNo(m), t(m.title), t(m.blurb || ABOUT[m.id]), status, m.from.map(talk).filter(Boolean), inPath ? 'in-path' : '');
   };
   const examRows = tr => { const x = tr === TRACKS.expert;
     return row(tr.exam, allPassed(tr), finalOk(tr), '?', x ? T('Uzman kademesi sınavı','Expert level exam') : T('Final sınavı','Final exam'), '', finalOk(tr) ? `${state[tr.key].score}/${tr.n}` : allPassed(tr) || !x ? `${tr.n} ${T('soru','questions')}` : T('Sekiz modülden sonra açılır','Opens after all eight modules'))
       + row(tr.cert, finalOk(tr), false, '★', x ? T('Uzman kademesi belgesi','Expert level certificate') : T('Tamamlama belgesi','Certificate of completion'), '', T('PNG olarak indirilir','Downloads as PNG')); };
+  const pathCards = PATHS.map(p => {
+    const mods = p.mods.map(modOf).filter(Boolean);
+    const done = mods.filter(m => state.passed[m.id]).length;
+    const mins = p.mods.reduce((sum, id) => sum + (META[id]?.min || 0), 0);
+    const on = p.id === state.path;
+    return `<button type="button" class="path-card${on ? ' on' : ''}" data-path="${p.id}" aria-pressed="${on}">
+      <span class="path-kicker">${done}/${mods.length} ${T('tamamlandı','completed')}${on ? ` · ${T('Seçili','Selected')}` : ''}</span>
+      <strong>${esc(t(p.title))}</strong>
+      <span class="path-who">${esc(t(p.who))}</span>
+      <span class="path-mods">${mods.map(m => `<em>${String(modNo(m)).padStart(2, '0')}</em> ${esc(t(m.title))}`).join(' · ')}</span>
+      <span class="path-foot">${mods.length} ${T('modül','modules')} · ~${mins} ${T('dk','min')}</span>
+    </button>`;
+  }).join('');
   main.innerHTML = `
   <header class="dash">
     <div><h1 data-split>${T('Eğitim','Course')}</h1>
@@ -37,9 +58,28 @@ S.view('egitim', main => {
       <a class="btn solid big" href="#${n.href}">${n.label}: ${esc(n.title)}</a></div>
     ${ring(progress(), 180)}
   </header>
+  <section class="paths" aria-labelledby="paths-title">
+    <header class="sec-head">
+      <div><h2 id="paths-title">${T('Rolünüze göre bir yol seçin','Choose a path for your role')}</h2>
+        <p class="sub">${T('Yolunuzdaki modüller sıra beklemeden açılır. Tamamlama belgesi yine on yedi modülün tümünü ve final sınavını ister.','Modules on your path open without waiting for earlier ones. The certificate of completion still requires all seventeen modules and the final exam.')}</p></div>
+      ${activePath ? `<button type="button" class="link" id="path-clear">${T('Yolu kaldır','Clear path')}</button>` : ''}
+    </header>
+    <div class="path-grid">${pathCards}</div>
+  </section>
   ${LEVELS.map((l, li) => `<section class="level"><header><h2>${esc(t(l.title))}</h2><p>${esc(t(l.who))}</p></header><ol class="syllabus">${l.ids.map(moduleRow).join('')}
     ${li ? examRows(li === 1 ? TRACKS.core : TRACKS.expert) : ''}</ol></section>`).join('')}
   <p class="fine">${T('İlerleme yalnız bu tarayıcıda saklanır.','Progress is stored only in this browser.')} <button type="button" class="link" id="reset">${T('Sıfırla','Reset')}</button></p>`;
+  const redraw = () => {
+    const y = window.scrollY, id = state.path;
+    S.views.egitim($('#view'));
+    window.scrollTo(0, y);
+    if (id) $(`[data-path="${id}"]`, $('#view'))?.focus({ preventScroll: true });
+  };
+  main.querySelectorAll('[data-path]').forEach(b => b.addEventListener('click', () => {
+    state.path = state.path === b.dataset.path ? '' : b.dataset.path;
+    save(); redraw();
+  }));
+  $('#path-clear', main)?.addEventListener('click', () => { state.path = ''; save(); redraw(); });
   let armed = false;
   $('#reset', main).onclick = e => { if (!armed) { armed = true; e.target.textContent = T('Silmek için yeniden tıklayın','Click again to erase'); return; } reset(); resetLabs(); S.route(); };
 });
@@ -109,27 +149,45 @@ M.concat(X).forEach((m, mi) => S.view('egitim-' + m.id, main => {
   const isRead = i => !!state.read[`${m.id}:${i}`];
   const card = () => {
     mode = 'lesson';
+    disposeVisuals();
     const c = cs[at];
+    const vis = sceneFor(m.id, at);
     st.count.textContent = `${T('Ders','Lesson')} ${at + 1}/${cs.length}`;
     st.segments(cs.length, at, isRead);
     st.body.innerHTML = `<div class="reader"><nav class="toc" aria-label="${T('Bu modülün dersleri','Lessons in this module')}"><ol>${cs.map((x, i) => `<li><button type="button" data-goto="${i}" class="${i === at ? 'at' : ''} ${isRead(i) ? 'read' : ''}" ${i === at ? 'aria-current="true"' : ''}>${esc(x[k])}</button></li>`).join('')}</ol></nav>
-      <article class="lesson-text c${at % 3}"><span class="big-num" aria-hidden="true">${at + 1}</span><h2 tabindex="-1">${esc(c[k])}</h2>${richText(c[2 + k])}${c[4] ? `<section class="lab" aria-label="${labName(c[4])}"><h3>${labName(c[4])}</h3><div class="lab-body"></div></section>` : ''}</article></div>`;
+      <article class="lesson-text c${at % 3}"><span class="big-num" aria-hidden="true">${at + 1}</span><h2 tabindex="-1">${esc(c[k])}</h2>${richText(c[2 + k])}${vis ? figureHTML(vis) : ''}${c[4] ? `<section class="lab" aria-label="${labName(c[4])}"><h3>${labName(c[4])}</h3><div class="lab-body"></div></section>` : ''}</article></div>`;
     if (c[4]) mountLab(c[4], $('.lab-body', st.body));
+    mountVisuals($('.lesson-text', st.body), S.lang);
     const last = at === cs.length - 1;
     st.nav.innerHTML = `<button type="button" class="btn" data-back ${at === 0 ? 'disabled' : ''}>${T('Önceki','Back')}</button><button type="button" class="btn solid" data-fwd>${last ? T('Okudum, sınava geç','Read, go to the quiz') : T('Okudum, sonraki','Read, next')}</button>`;
   };
   const intro = () => {
     mode = 'intro';
+    disposeVisuals();
     st.count.textContent = '';
     st.segments(cs.length, -1, isRead);
     const talks = m.from.map(id => talk(id)).filter(Boolean);
-    st.body.innerHTML = `<div class="result"><h2 tabindex="-1">${T('Sınav zamanı','Quiz time')}</h2><p>${T(`${n} soru. Geçmek için ${pass} doğru; deneme sınırı yok.`, `${n} questions. ${pass} correct to pass; unlimited attempts.`)}</p>
-      <p class="more">${talks.map(x => `<a href="#sunum-${x.id}">${T('Slaytlar','Slides')}: ${esc(x.title[k])}</a>`).join('')}<a href="#arac-${m.tool}">${T('Uygulama aracı','Practice tool')}</a></p></div>`;
+    const meta = META[m.id], obj = meta?.objectives || [], fb = state.feedback[m.id] || '';
+    st.body.innerHTML = `<div class="intro-card"><h2 tabindex="-1">${T('Sınav zamanı','Quiz time')}</h2>
+      <p class="intro-lead">${T(`${n} soru. Geçmek için ${pass} doğru; deneme sınırı yok.`, `${n} questions. ${pass} correct to pass; unlimited attempts.`)}</p>
+      ${obj.length ? `<section class="objectives"><h3>${T('Bu modülde öğrenecekleriniz','What you will learn in this module')}</h3><ul>${obj.map(o => `<li>${esc(t(o))}</li>`).join('')}</ul><p class="meta">~${meta.min} ${T('dk','min')} · ${T('Güncelleme','Updated')}: ${esc(t(meta.updated))}</p></section>` : ''}
+      <p class="more">${talks.map(x => `<a href="#sunum-${x.id}">${T('Slaytlar','Slides')}: ${esc(x.title[k])}</a>`).join('')}<a href="#arac-${m.tool}">${T('Uygulama aracı','Practice tool')}</a></p>
+      <section class="mod-feedback" aria-labelledby="fb-${m.id}-q">
+        <p id="fb-${m.id}-q">${T('Bu modül sizin için yararlı oldu mu?','Was this module useful to you?')}</p>
+        <div class="fb-opts" role="group" aria-labelledby="fb-${m.id}-q">${FB.map(([v, l]) => `<button type="button" class="fb-btn${fb === v ? ' on' : ''}" data-fb="${v}" aria-pressed="${fb === v}">${T(...l)}</button>`).join('')}</div>
+        <p class="fb-status" role="status">${fb ? T('Geri bildiriminiz kaydedildi. Teşekkürler.','Your feedback is saved. Thank you.') : ''}</p>
+      </section></div>`;
+    st.body.querySelectorAll('[data-fb]').forEach(b => b.addEventListener('click', () => {
+      state.feedback[m.id] = b.dataset.fb; save();
+      st.body.querySelectorAll('[data-fb]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      $('.fb-status', st.body).textContent = T('Geri bildiriminiz kaydedildi. Teşekkürler.','Your feedback is saved. Thank you.');
+    }));
     st.nav.innerHTML = `<button type="button" class="btn" data-review>${T('Derslere dön','Back to the lessons')}</button><button type="button" class="btn solid" data-quiz>${T('Sınava başla','Start the quiz')}</button>`;
     st.enter(1);
   };
   const quiz = () => {
     mode = 'quiz';
+    disposeVisuals();
     exam(st, shuffle(m.q).slice(0, n), true, score => {
       mode = 'result';
       const ok = score >= pass;
