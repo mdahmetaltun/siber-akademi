@@ -426,8 +426,8 @@ window.EXTRAS=[
   "id": "csf-yontem",
   "day": 0,
   "speaker": [
-   "Proje ek sunumu (taslak)",
-   "Project supplement (draft)"
+   "Proje ek sunumu",
+   "Project supplement"
   ],
   "title": [
    "NIST CSF 2.0 ile laboratuvar değerlendirmesi",
@@ -480,8 +480,8 @@ window.EXTRAS=[
   "id": "yedekleme",
   "day": 0,
   "speaker": [
-   "Proje ek sunumu (taslak)",
-   "Project supplement (draft)"
+   "Proje ek sunumu",
+   "Project supplement"
   ],
   "title": [
    "Yedekleme ve kurtarma: 3-2-1-1-0",
@@ -534,8 +534,8 @@ window.EXTRAS=[
   "id": "sop-yazimi",
   "day": 0,
   "speaker": [
-   "Proje ek sunumu (taslak)",
-   "Project supplement (draft)"
+   "Proje ek sunumu",
+   "Project supplement"
   ],
   "title": [
    "Laboratuvar SOP’si yazımı",
@@ -588,8 +588,8 @@ window.EXTRAS=[
   "id": "oltalama",
   "day": 0,
   "speaker": [
-   "Proje ek sunumu (taslak)",
-   "Project supplement (draft)"
+   "Proje ek sunumu",
+   "Project supplement"
   ],
   "title": [
    "Oltalama ve sosyal mühendislik",
@@ -642,8 +642,8 @@ window.EXTRAS=[
   "id": "proje-hikayesi",
   "day": 0,
   "speaker": [
-   "Proje ek sunumu (taslak)",
-   "Project supplement (draft)"
+   "Proje ek sunumu",
+   "Project supplement"
   ],
   "title": [
    "Proje hikâyesi: değerlendirmeden uygulamaya",

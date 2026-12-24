@@ -17,7 +17,9 @@ import './views/course.js';
 import './views/talks.js';
 import './views/auth.js';
 import './views/gapboard.js';
-import './views/gapadmin.js';
+import './views/admin.js';
+import { setStat, statChoice } from './views/privacy.js';
+import { isAdmin } from './cloud.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -27,10 +29,10 @@ const NAV = [
   ['sunumlar', ['Sunumlar','Talks'], 'presentation'],
   ['araclar', ['Araçlar','Tools'], 'wrench'],
   ['gapboard', ['Gap Analizi','Gap Analysis'], 'layout'],
-  ['gap-yonetim', ['Gap Yönetim','Gap Admin'], 'shield'],
   ['degerlendirme', ['Değerlendir','Assess'], 'clipboard-check'],
   ['hakkinda', ['Hakkında','About'], 'info']
 ];
+const ADMIN = ['yonetim', ['Yönetim','Admin'], 'shield'];   /* yalnız yönetici hesabında görünür */
 const icons = () => createIcons({ icons: { House, GraduationCap, Presentation, Wrench, ClipboardCheck, Info, Sun, Moon, LogOut, Layout, Shield } });
 const section = h => h.startsWith('egitim') ? 'egitim' : h.startsWith('sunum') ? 'sunumlar' : h.startsWith('arac') ? 'araclar' : h === 'rapor' ? 'degerlendirme' : h;
 
@@ -64,8 +66,17 @@ onAuthStateChanged(auth, user => {
     }
   }
   if (S.user && S.user.name && !state.name) { state.name = S.user.name; save(); }
+  /* Kayıt formunda verilen istatistik onayı; yazılamazsa eğitim sayfasında yeniden sorulur. */
+  try {
+    if (S.user && localStorage.getItem('cbs.pendingStat')) {
+      localStorage.removeItem('cbs.pendingStat');
+      if (!statChoice()) { S.save('stat', 'yes'); setStat(true).catch(() => S.save('stat', null)); }
+    }
+  } catch(e){}
   S.renderNav();
   S.route();
+  if (!S.user) return;
+  isAdmin().then(yes => { if (yes) { S.admin = true; S.renderNav(); markNav(); } }).catch(() => {});
 });
 getRedirectResult(auth).catch(() => {});
 
@@ -86,9 +97,9 @@ function renderUser(){
 }
 
 S.renderNav = () => {
-  $('nav.main').innerHTML = NAV.map(([k, l, ic]) => `<a href="#${k}"><i data-lucide="${ic}" aria-hidden="true"></i><span>${T(...l)}</span></a>`).join('');
-  $('#foot').textContent = T('Siber Biyogüvenlik Akademi. İçerik eğitim amaçlıdır; resmî bir NIST değerlendirmesi ya da hukuki görüş değildir.',
-    'Cyberbiosecurity Academy. Content is educational; it is not an official NIST assessment or legal advice.');
+  $('nav.main').innerHTML = (S.admin ? NAV.concat([ADMIN]) : NAV).map(([k, l, ic]) => `<a href="#${k}"><i data-lucide="${ic}" aria-hidden="true"></i><span>${T(...l)}</span></a>`).join('');
+  $('#foot').innerHTML = T('Siber Biyogüvenlik Akademi. İçerik eğitim amaçlıdır; resmî bir NIST değerlendirmesi ya da hukuki görüş değildir.',
+    'Cyberbiosecurity Academy. Content is educational; it is not an official NIST assessment or legal advice.') + ` <a href="#gizlilik">${T('Gizlilik','Privacy')}</a>`;
   themeButton();
   renderUser();
 };
@@ -118,6 +129,10 @@ if (!calm) {
 
 /* yönlendirme: görünüm değişiminde temizlik, başlık canlandırması */
 const route = S.route;
+function markNav(){
+  const h = (location.hash || '#home').slice(1) || 'home';
+  $$('nav.main a').forEach(a => { const on = a.getAttribute('href').slice(1) === section(h); a.classList.toggle('on', on); on ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'); });
+}
 function draw(){
   cleanups.splice(0).forEach(f => f());
   ScrollTrigger.getAll().forEach(t => t.kill());
@@ -134,13 +149,13 @@ function draw(){
   }
   if (!S.user) {
     $$('nav.main a').forEach(a => { a.classList.remove('on'); a.removeAttribute('aria-current'); });
-    S.views.giris($('#view'));
+    S.views[h === 'gizlilik' ? h : 'giris']($('#view'));
     lenis?.scrollTo(0, { immediate: true });
     return;
   }
 
   route();
-  $$('nav.main a').forEach(a => { const on = a.getAttribute('href').slice(1) === section(h); a.classList.toggle('on', on); on ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'); });
+  markNav();
   lenis?.scrollTo(0, { immediate: true });
   S.sideProgress?.();
   icons();

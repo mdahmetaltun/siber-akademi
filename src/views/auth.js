@@ -47,20 +47,21 @@ S.view('giris', main => {
           <label class="auth-field">${T('Parola','Password')}
             <input id="au-pass" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="${T('En az 6 karakter','At least 6 characters')}">
           </label>
+          <label class="agree" id="f-stat" hidden><input id="au-stat" type="checkbox"><span>${T('İsteğe bağlı: kaydım, final sınavı deneme sayım ve geçip geçmediğim, adım olmadan toplu sayılarda kullanılabilir.','Optional: my registration, number of final exam attempts and whether I pass may be used, without my name, in totals.')}</span></label>
           <p class="auth-msg" id="au-msg" role="status" aria-live="polite"></p>
           <button class="btn solid big auth-submit" id="au-submit" type="submit">${T('Giriş yap','Sign in')}</button>
         </form>
         <p class="auth-links"><button type="button" class="link" id="au-forgot">${T('Parolamı unuttum','Forgot my password')}</button></p>
         <div class="auth-or"><span>${T('veya','or')}</span></div>
         <button type="button" class="btn auth-google" id="au-google">${GOOGLE_ICON}<span>${T('Google ile devam et','Continue with Google')}</span></button>
-        <p class="auth-fine">${T('Adınız belgenizde görünür. İlerlemeniz hesabınıza göre bu tarayıcıda saklanır.','Your name appears on your certificate. Your progress is stored in this browser under your account.')}</p>
+        <p class="auth-fine">${T('Adınız belgenizde görünür. İlerlemeniz hesabınıza göre bu tarayıcıda saklanır.','Your name appears on your certificate. Your progress is stored in this browser under your account.')} ${T('Ad ve e-postanız Google Firebase’de tutulur.','Your name and email are held by Google Firebase.')} <a href="#gizlilik">${T('Gizlilik metni','Privacy notice')}</a></p>
       </div>
     </div>
   </section>`;
 
   const els = {
     form: $('#auth-form', main), msg: $('#au-msg', main),
-    nameWrap: $('#f-name', main), name: $('#au-name', main),
+    nameWrap: $('#f-name', main), statWrap: $('#f-stat', main), stat: $('#au-stat', main), name: $('#au-name', main),
     email: $('#au-email', main), pass: $('#au-pass', main),
     submit: $('#au-submit', main), google: $('#au-google', main),
     forgot: $('#au-forgot', main), title: $('#auth-title', main)
@@ -80,7 +81,7 @@ S.view('giris', main => {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
       b.tabIndex = on ? 0 : -1;
     });
-    els.nameWrap.hidden = next !== 'up';
+    els.nameWrap.hidden = els.statWrap.hidden = next !== 'up';
     els.pass.autocomplete = next === 'up' ? 'new-password' : 'current-password';
     els.title.textContent = next === 'up' ? T('Hesap oluşturun','Create an account') : T('Tekrar hoş geldiniz','Welcome back');
     els.forgot.hidden = next !== 'in';
@@ -115,10 +116,10 @@ S.view('giris', main => {
     try {
       if (tab === 'up') {
         /* Ad, sayfa yenilenirken kaybolmasın diye önce geçici olarak saklanır. */
-        try { if (name) localStorage.setItem('cbs.pendingName', name); } catch(e){}
+        try { if (name) localStorage.setItem('cbs.pendingName', name); if (els.stat.checked) localStorage.setItem('cbs.pendingStat', '1'); } catch(e){}
         let cred;
         try { cred = await createUserWithEmailAndPassword(auth, email, pass); }
-        catch (err) { try { localStorage.removeItem('cbs.pendingName'); } catch(e){} throw err; }
+        catch (err) { try { localStorage.removeItem('cbs.pendingName'); localStorage.removeItem('cbs.pendingStat'); } catch(e){} throw err; }
         if (name) updateProfile(cred.user, { displayName: name }).catch(() => {});
       } else {
         await signInWithEmailAndPassword(auth, email, pass);

@@ -7,5 +7,6 @@ export function emblem(cls = ''){
 
 /* Amblemin yanındaki kelime markası; açık/koyu sürüm CSS ile tema seçer. */
 export function wordmark(cls = ''){
-  return `<span class="wordmark ${cls}"><img class="logo-light" src="/brand/word-light.svg" alt="" width="250" height="76"><img class="logo-dark" src="/brand/word-dark.svg" alt="" width="250" height="76"></span>`;
+  const base = import.meta.env.BASE_URL;
+  return `<span class="wordmark ${cls}"><img class="logo-light" src="${base}brand/word-light.svg" alt="" width="250" height="76"><img class="logo-dark" src="${base}brand/word-dark.svg" alt="" width="250" height="76"></span>`;
 }

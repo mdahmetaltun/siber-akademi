@@ -1,32 +1,21 @@
-/* Firebase: kimlik doğrulama (e-posta/parola ve Google) ve isteğe bağlı analitik. */
+/* Firebase: kimlik doğrulama (e-posta/parola ve Google). Analytics bilerek yüklenmez. */
 import { initializeApp } from 'firebase/app';
-import { getAnalytics, isSupported } from 'firebase/analytics';
 import {
-  getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence,
+  getAuth, connectAuthEmulator, GoogleAuthProvider, setPersistence, browserLocalPersistence,
   onAuthStateChanged, signOut, getRedirectResult,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail,
   updateProfile, signInWithPopup, signInWithRedirect
 } from 'firebase/auth';
 
-const firebaseConfig = {
-  apiKey: 'AIzaSyAVZtyJxXYYyDLlBXCu8gwyeuKVRjw3RUo',
-  authDomain: 'cyberbiosecurity-portal.firebaseapp.com',
-  projectId: 'cyberbiosecurity-portal',
-  storageBucket: 'cyberbiosecurity-portal.firebasestorage.app',
-  messagingSenderId: '295934950761',
-  appId: '1:295934950761:web:67f72b932a900db15191f8',
-  measurementId: 'G-H2Z3CMVEB7'
-};
+import { firebaseConfig } from './config.js';
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+if (import.meta.env.VITE_EMULATOR) connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
 setPersistence(auth, browserLocalPersistence).catch(() => {});
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-/* Analitik destekleniyorsa (ör. engelleme yoksa) sessizce başlat. */
-isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
 
 export {
   onAuthStateChanged, signOut, getRedirectResult,

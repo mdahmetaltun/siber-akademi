@@ -5,6 +5,9 @@ import { richText, minutes } from '../text.js';
 import { sceneFor, figureHTML, mountVisuals, disposeVisuals } from '../visuals/index.js';
 import { mountLab, labName, resetLabs } from '../labs/index.js';
 import { paint, download, prepareDownloads, loadFonts } from './certificate.js';
+import { verifyUrl } from '../site.js';
+import { statCard, statChoice } from './privacy.js';
+import { certRecord, registerCert, removeCert, trackExam } from '../cloud.js';
 
 const ABOUT = {
   temeller: ['Biyogüvenlik, biyoemniyet ve siber risk nerede kesişir.','Where biosafety, biosecurity and cyber risk meet.'],
@@ -61,7 +64,7 @@ S.view('egitim', main => {
   <section class="paths" aria-labelledby="paths-title">
     <header class="sec-head">
       <div><h2 id="paths-title">${T('Rolünüze göre bir yol seçin','Choose a path for your role')}</h2>
-        <p class="sub">${T('Yolunuzdaki modüller sıra beklemeden açılır. Tamamlama belgesi yine on yedi modülün tümünü ve final sınavını ister.','Modules on your path open without waiting for earlier ones. The certificate of completion still requires all seventeen modules and the final exam.')}</p></div>
+        <p class="sub">${T('Yolunuzdaki modüller sıra beklemeden açılır. Tamamlama belgesi için ilk dokuz modülü (1–9) ve final sınavını geçmeniz yeterlidir; uzman kademesinin (10–17) ayrı sınavı ve belgesi vardır.','Modules on your path open without waiting for earlier ones. The certificate of completion requires only the first nine modules (1–9) and the final exam; the expert level (10–17) has its own exam and certificate.')}</p></div>
       ${activePath ? `<button type="button" class="link" id="path-clear">${T('Yolu kaldır','Clear path')}</button>` : ''}
     </header>
     <div class="path-grid">${pathCards}</div>
@@ -69,6 +72,8 @@ S.view('egitim', main => {
   ${LEVELS.map((l, li) => `<section class="level"><header><h2>${esc(t(l.title))}</h2><p>${esc(t(l.who))}</p></header><ol class="syllabus">${l.ids.map(moduleRow).join('')}
     ${li ? examRows(li === 1 ? TRACKS.core : TRACKS.expert) : ''}</ol></section>`).join('')}
   <p class="fine">${T('İlerleme yalnız bu tarayıcıda saklanır.','Progress is stored only in this browser.')} <button type="button" class="link" id="reset">${T('Sıfırla','Reset')}</button></p>`;
+  const ask = statCard();
+  if (ask) $('.dash', main).after(ask);
   const redraw = () => {
     const y = window.scrollY, id = state.path;
     S.views.egitim($('#view'));
@@ -228,6 +233,7 @@ Object.values(TRACKS).forEach(tr => S.view(tr.exam, main => {
     exam(st, two.concat(rest), false, score => {
       running = false;
       const ok = score >= tr.pass;
+      if (statChoice() === 'yes') trackExam(expert ? 'expert' : 'core', ok).catch(() => {});
       if (ok && (!finalOk(tr) || score > state[tr.key].score)) { state[tr.key] = { score, date: new Date().toISOString().slice(0, 10) }; save(); }
       result(st, ok, score, tr.n, ok ? expert ? T('Tebrikler, uzman kademesini tamamladınız','Congratulations, you completed the expert level') : T('Tebrikler, eğitimi tamamladınız','Congratulations, you completed the course') : T(`Geçmek için ${tr.pass} doğru gerekiyor`, `You need ${tr.pass} correct to pass`),
         ok ? `<a class="btn solid" href="#${tr.cert}">${T('Belgemi al','Get my certificate')}</a>` : `<a class="btn" href="#egitim">${T('Panele dön','Back to the path')}</a><button type="button" class="btn solid" data-start>${T('Yeniden dene','Try again')}</button>`);
@@ -249,19 +255,45 @@ Object.values(TRACKS).forEach(tr => S.view(tr.cert, main => {
     return;
   }
   if (!expert && (!finalOk() || !allPassed())) {
-    main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Belge','Certificate')}</h1><p>${T('Belge, tüm modülleri ve final sınavını geçince açılır.','The certificate unlocks after all modules and the final exam.')}</p><a class="btn solid big" href="#${nextStep().href}">${nextStep().label}</a></div>${ring(progress(), 180)}</header>`;
+    main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Belge','Certificate')}</h1><p>${T('Belge, ilk dokuz modülü (1–9) ve final sınavını geçince açılır.','The certificate unlocks after the first nine modules (1–9) and the final exam.')}</p><a class="btn solid big" href="#${nextStep().href}">${nextStep().label}</a></div>${ring(progress(), 180)}</header>`;
     return;
   }
+  const level = expert ? 'expert' : 'core';
   main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Belgeniz hazır','Your certificate')}</h1>
-    <form class="name"><label for="cname">${T('Belgede görünecek ad soyad','Name to appear on the certificate')}</label><input id="cname" maxlength="60" required autocomplete="name" value="${esc(state.name)}"><button class="btn solid">${T('Belgeyi hazırla','Prepare')}</button></form></div></header>
-    <div class="cert" ${state.name ? '' : 'hidden'}><img alt="${expert ? T('Uzman kademesi belgesi','Expert level certificate') : T('Tamamlama belgesi','Certificate of completion')}"><p><button type="button" class="btn solid" id="dl">${T('PNG olarak indir','Download PNG')}</button> <span role="status" id="dl-status"></span></p></div>`;
-  const cv = document.createElement('canvas');
+    <form class="name"><label for="cname">${T('Belgede görünecek ad soyad','Name to appear on the certificate')}</label><input id="cname" minlength="2" maxlength="60" required autocomplete="name" value="${esc(state.name)}">
+    <div class="agree"><input type="checkbox" id="creg"><label for="creg">${T('Belgem doğrulanabilir olsun: adım, tarih ve seviye Google sunucusunda saklansın ve belge kodunu bilen herkese gösterilsin.','Make my certificate verifiable: store my name, the date and the level on a Google server and show them to anyone who has the certificate code.')} <a href="#gizlilik">${T('Gizlilik metni','Privacy notice')}</a></label></div>
+    <button class="btn solid">${T('Belgeyi hazırla','Prepare')}</button>
+    <p class="cert-msg" role="status"></p></form></div></header>
+    <div class="cert" hidden><img alt="${expert ? T('Uzman kademesi belgesi','Expert level certificate') : T('Tamamlama belgesi','Certificate of completion')}"><p><button type="button" class="btn solid" id="dl">${T('PNG olarak indir','Download PNG')}</button> <a class="btn" id="vlink" target="_blank" rel="noopener" hidden>${T('Doğrulama sayfası','Verification page')}</a> <span role="status" id="dl-status"></span></p></div>`;
+  const cv = document.createElement('canvas'), msg = $('.cert-msg', main), reg = $('#creg', main), go = $('form button', main);
+  let rec = null;
   const show = async () => {
     if (!state.name) return;
-    await loadFonts(); paint(cv, tr);
-    const box = $('.cert', main); box.hidden = false; $('img', box).src = cv.toDataURL('image/png');
+    await loadFonts(); paint(cv, tr, rec);
+    const box = $('.cert', main), v = $('#vlink', main); box.hidden = false; $('img', box).src = cv.toDataURL('image/png');
+    v.hidden = !rec; if (rec) v.href = verifyUrl(rec.code);
   };
-  $('form', main).onsubmit = e => { e.preventDefault(); const v = $('#cname', main).value.trim().replace(/\s+/g, ' '); if (!v) return; state.name = v; save(); show(); };
+  $('form', main).onsubmit = async e => {
+    e.preventDefault();
+    const v = $('#cname', main).value.trim().replace(/\s+/g, ' '); if (v.length < 2) return;
+    go.disabled = true; msg.textContent = '';
+    try {
+      if (reg.checked) rec = await registerCert(level, v, state[tr.key].date);
+      else { await removeCert(level); rec = null; }
+    } catch(err) {
+      msg.textContent = T('Doğrulama kaydı güncellenemedi; bağlantınızı kontrol edip yeniden deneyin.','The verification record could not be updated; check your connection and try again.');
+      /* Kayıt istenmediyse belge çevrimdışı da hazırlanır; eski kayıt varsa adı değiştirilmez. */
+      if (reg.checked || rec) { go.disabled = false; return; }
+      msg.textContent = '';
+    }
+    go.disabled = false; state.name = v; save(); show();
+  };
   $('#dl', main).onclick = () => download(cv, $('#dl-status', main), tr);
-  prepareDownloads(); show();
+  prepareDownloads();
+  go.disabled = true;
+  certRecord(level).then(r => {
+    rec = r;
+    if (r) { reg.checked = true; $('#cname', main).value = state.name = r.name; save(); msg.textContent = T('Belgeniz kayıtlı. Adı değiştirirseniz önceki belgenin kodu geçersiz olur; kutuyu kaldırıp yeniden hazırlarsanız kayıt silinir.','Your certificate is registered. If you change the name, the code on the earlier certificate stops working; to delete the record, clear the box and prepare again.'); }
+  }).catch(() => { msg.textContent = T('Doğrulama kaydına ulaşılamadı; aşağıdaki belge kod içermez.','The verification record could not be reached; the certificate below has no code.'); })
+    .finally(() => { go.disabled = false; show(); });
 }));

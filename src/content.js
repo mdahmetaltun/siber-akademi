@@ -141,7 +141,7 @@ export const META = {
 };
 
 /* Rol bazlı yollar: seçilen yoldaki modüller beklemeden açılır;
-   tamamlama belgesi yine tüm modülleri ve final sınavını ister. */
+   tamamlama belgesi 1–9. modülleri ve final sınavını ister. */
 export const PATHS = [
   {
     id: 'baslangic',

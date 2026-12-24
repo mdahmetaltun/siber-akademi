@@ -1,5 +1,4 @@
 /* Gap Board Kit: Helikon gap analizi oyununun siber-akademi'ye ayrı bir model olarak entegrasyonu.
-   Gerçek oyun kit'i: /Users/mdahmetaltun/development/gap-board-kit/app/gap-board.html
    İki dilli (TR/EN), senaryo tabanlı, gruplara ayrılmış, puanlamalı bir web oyunudur.
    Bu görünüm oyunun tek ekranlı sürümünü iframe içinde barındırır. */
 import { S, T, $, esc } from '../kit.js';

@@ -1,5 +1,7 @@
 /* Tamamlama belgesi: çizim ve indirme. */
+import qrcode from 'qrcode-generator';
 import { S, T, t, TRACKS, state, QUIZ_N, QUIZ_PASS } from '../kit.js';
+import { verifyUrl } from '../site.js';
 
 const SORA = "'Sora Variable'", MONO = "'IBM Plex Mono'";
 export const loadFonts = () => Promise.all([
@@ -8,14 +10,17 @@ export const loadFonts = () => Promise.all([
 ].map(f => document.fonts.load(f))).catch(() => {});
 
 /* ---------- belge ---------- */
-function code(tr){
-    const res = state[tr.key], expert = tr === TRACKS.expert;
-    let h = 2166136261;
-    for (const c of state.name + '|' + res.date + '|' + res.score + (expert ? '|uzman' : '')) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
-    return (expert ? 'SBG-U-' : 'SBG-') + res.date.replace(/-/g,'') + '-' + (h >>> 0).toString(16).toUpperCase().padStart(8,'0');
-  }
-export function paint(cv, tr = TRACKS.core){
-    const res = state[tr.key], expert = tr === TRACKS.expert, M = tr.mods, ask = expert ? [M[0].pass, M[0].n] : [QUIZ_PASS, QUIZ_N];
+/* Doğrulama adresinin karekodu; sessiz alanı beyaz zeminle birlikte çizilir. */
+function qr(g, text, x, y, size){
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), c = Math.floor(size / (n + 8)), full = c * (n + 8);
+  g.fillStyle = '#fff'; g.fillRect(x, y, full, full); g.fillStyle = '#1D2554';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x + (k + 4) * c, y + (r + 4) * c, c, c);
+  return full;
+}
+/* rec: sunucudaki doğrulama kaydı { code, name, date } ya da null (kayıtsız belge). */
+export function paint(cv, tr = TRACKS.core, rec = null){
+    const res = state[tr.key], date = rec ? rec.date : res.date, expert = tr === TRACKS.expert, M = tr.mods, ask = expert ? [M[0].pass, M[0].n] : [QUIZ_PASS, QUIZ_N];
     const g = cv.getContext('2d'), W = cv.width = 2000, H = cv.height = 1414;
     const d = `${SORA}, sans-serif`, m = `${MONO}, monospace`;
     const INK = '#1D2554', SOFT = '#4A5280', PINK = '#D9136A', VIOLET = '#5B47FF', TEAL = '#087F72';
@@ -58,10 +63,15 @@ export function paint(cv, tr = TRACKS.core){
       const half = Math.ceil(M.length / 2);
       g.fillText(`${mo.no || n + 1}. ${t(mo.title)}`, X + (n >= half ? 700 : 0), 752 + (n % half) * 46, 680);
     });
-    line(t([`Final sınavı: ${res.score}/${tr.n}. Modül sınavı geçme ölçütü ${ask.join('/')}. Tarih: ${res.date}.`, `Final exam: ${res.score}/${tr.n}. Module pass mark ${ask.join('/')}. Date: ${res.date}.`]), 990, 28, 400, d, SOFT);
+    line(t([`Final sınavı: ${res.score}/${tr.n}. Modül sınavı geçme ölçütü ${ask.join('/')}. Tarih: ${date}.`, `Final exam: ${res.score}/${tr.n}. Module pass mark ${ask.join('/')}. Date: ${date}.`]), 990, 28, 400, d, SOFT);
     line('Prof. Dr. Ahmet Altun', 1120, 34, 700, d, INK);
     line(t(['İçerik sorumlusu', 'Content lead']), 1164, 24, 500, m, SOFT);
-    line(upper(t(['Belge kodu', 'Certificate code'])) + ': ' + code(tr), 1270, 24, 600, m, INK);
+    if (rec) {
+      const url = verifyUrl(rec.code);
+      line(upper(t(['Belge kodu', 'Certificate code'])) + ': ' + rec.code, 1236, 24, 600, m, INK);
+      line(t(['Doğrulama: ', 'Verify at: ']) + url.replace('https://', ''), 1276, 21, 500, m, SOFT);
+      qr(g, url, W - 100 - 230, 1030, 230);
+    } else line(t(['Doğrulama kaydı yok: bu belge çevrim içi doğrulanamaz.', 'No verification record: this certificate cannot be checked online.']), 1256, 22, 500, m, SOFT);
     line(t(['Kimlik doğrulaması yapılmadan, katılımcının kendi beyanıyla üretilmiştir. Resmî akreditasyon, kredi ya da mesleki yeterlik belgesi değildir.', 'Generated from the learner’s own entry without identity verification. Not an accreditation, academic credit or professional qualification.']), 1330, 21, 400, d, SOFT);
     if (expert) line(t(['“Uzman” kademenin adıdır; unvan ya da yetki vermez.', '“Expert” is the name of the level; it confers no title or authority.']), 1372, 21, 400, d, SOFT);
   }

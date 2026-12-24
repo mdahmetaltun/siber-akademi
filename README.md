@@ -18,11 +18,18 @@ Portal Firebase Authentication ile korunur (`src/firebase.js`): e-posta/parola i
 
 İlerleme, yanıtlar ve araç kayıtları giriş yapan kullanıcının uid'siyle (`cbs.u.<uid>.*`) yalnız o tarayıcıda saklanır; dil ve tema cihaz genelidir. Çıkışta kullanıcı verileri ayrılır. `scripts/e2e*.cjs` betikleri artık giriş ister.
 
+## Yayın, belge doğrulama ve istatistik
+Yayın `firebase deploy` ile yapılır (`firebase.json`); önce `npm run release-check` çalışır ve `src/site.js` içindeki `CONTACT` boşsa ya da istenmeyen ifadeler geri gelmişse yayını durdurur. Google Analytics kullanılmaz.
+
+- **Doğrulama:** Belge kaydı yalnız kullanıcının onayıyla Firestore'a yazılır (`src/cloud.js`): `certificates/{kod}` = ad, tarih, seviye. `/verify?kod=…` (`verify.html`) girişsiz açılır. Kişi ve kademe başına tek kayıt vardır; ad değişince eski kod geçersiz olur. Sınav tarayıcıda puanlandığından kayıt, sonucun bağımsız kanıtı değildir.
+- **İstatistik:** Onay verenler için `participants/{uid}` yalnız katılım zamanı, deneme sayısı ve geçti/geçmedi tutar. **Yönetim** menüsü yalnız `admins/{uid}` belgesi olan hesapta görünür; bu belge Firebase konsolundan elle eklenir.
+- **Yerel deneme:** `firebase emulators:start --only auth,firestore` ve `VITE_EMULATOR=1 npm run dev`.
+
 ## Marka
 Logo ve palet `public/brand/` ile `src/style.css` içindeki değişkenlerden gelir: Cloud White `#F5F7FF`, Ink `#1D2554`, Electric Violet `#5B47FF`, Cyber Turquoise `#19E3C8`, Bio Pink `#FF3D8B`, Sun Amber `#FFB627`. Başlıklar ve gövde Sora, etiket ve teknik ayrıntılar IBM Plex Mono'dur (yerel `@fontsource` paketleri). Arayüzdeki marka, satır içi SVG amblem (`src/emblem.js`) ile tema uyumlu `word-light.svg`/`word-dark.svg` kelime markasından oluşur: amblem hafifçe sallanır, yaprakları yavaşça açılıp kapanır. `public/brand/logo-light.svg` ve `logo-dark.svg` tam kilitli yedek sürümlerdir; hareketi azaltma tercihinde animasyonlar durur. Belge tuvali aynı renkleri kullanır.
 
 ## Öğrenme yolları, kazanımlar ve geri bildirim
-Eğitim panelinde beş rol bazlı yol seçilebilir (`src/content.js` → `PATHS`). Seçilen yoldaki modüller sıra beklemeden açılır; final ve belgeler yine tüm modülleri ister. Her modülün tahmini süresi, güncelleme tarihi ve öğrenme kazanımları sınav öncesi ekranında gösterilir. Modül sonundaki "yararlı oldu mu?" yanıtı kullanıcının uid'si altındaki ilerleme kaydında (`feedback`) saklanır.
+Eğitim panelinde beş rol bazlı yol seçilebilir (`src/content.js` → `PATHS`). Seçilen yoldaki modüller sıra beklemeden açılır; tamamlama belgesi 1–9. modülleri ve final sınavını, uzman belgesi 10–17. modülleri ve kendi sınavını ister. Her modülün tahmini süresi, güncelleme tarihi ve öğrenme kazanımları sınav öncesi ekranında gösterilir. Modül sonundaki "yararlı oldu mu?" yanıtı kullanıcının uid'si altındaki ilerleme kaydında (`feedback`) saklanır.
 
 ## Görsel anlatımlar ve videolar
 Derslerin içine, konuyu adım adım canlandıran sahne tabanlı görsel anlatımlar yerleştirilir. Sahneler deterministik bir SVG çizim motoruyla 960×540 koordinatında üretilir (`src/visuals/engine.js`); her sahne `{ dur, title, caption, steps, draw(t, lang) }` biçimindedir ve aynı `draw` işlevi hem sayfadaki oynatıcıyı hem de üretilen MP4'leri besler.

@@ -1,0 +1,23 @@
+{
+  "firestore": { "rules": "firestore.rules" },
+  "hosting": {
+    "public": "dist",
+    "ignore": ["**/.*"],
+    "predeploy": ["npm run release-check", "npm run build"],
+    "rewrites": [{ "source": "/verify", "destination": "/verify.html" }],
+    "headers": [
+      { "source": "**", "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ] },
+      { "source": "/verify", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+      { "source": "/assets/**", "headers": [{ "key": "Cache-Control", "value": "public,max-age=31536000,immutable" }] }
+    ]
+  },
+  "emulators": {
+    "auth": { "host": "127.0.0.1", "port": 9099 },
+    "firestore": { "host": "127.0.0.1", "port": 8088 },
+    "hosting": { "host": "127.0.0.1", "port": 5055 },
+    "ui": { "enabled": false }
+  }
+}
