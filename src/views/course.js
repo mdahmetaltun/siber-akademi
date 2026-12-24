@@ -1,13 +1,14 @@
 /* Eğitim: panel, odak modunda ders oynatıcısı, tek soruluk sınav ekranları, belge. */
 import { gsap } from 'gsap';
-import { S, T, $, esc, calm, cleanups, lang, t, talk, M, X, LEVELS, QUIZ_N, QUIZ_PASS, TRACKS, state, save, reset, cards, readCount, unlocked, pathMods, PATHS, META, allPassed, finalOk, progress, percent, nextStep, ring, shuffle } from '../kit.js';
+import { S, T, $, esc, calm, cleanups, lang, t, talk, M, X, LEVELS, QUIZ_N, QUIZ_PASS, TRACKS, state, save, reset, setPath, PREPOST, preOpen, postOpen, cards, readCount, unlocked, pathMods, PATHS, META, allPassed, finalOk, progress, percent, nextStep, ring, shuffle } from '../kit.js';
 import { richText, minutes } from '../text.js';
 import { sceneFor, figureHTML, mountVisuals, disposeVisuals } from '../visuals/index.js';
 import { mountLab, labName, resetLabs } from '../labs/index.js';
 import { paint, download, prepareDownloads, loadFonts } from './certificate.js';
 import { verifyUrl } from '../site.js';
-import { statCard, statChoice } from './privacy.js';
-import { certRecord, registerCert, removeCert, trackExam } from '../cloud.js';
+import { consentCard, statChoice } from './privacy.js';
+import { syncOn, syncFailed } from '../sync.js';
+import { certRecord, registerCert, removeCert, trackExam, trackPair } from '../cloud.js';
 
 const ABOUT = {
   temeller: ['Biyogüvenlik, biyoemniyet ve siber risk nerede kesişir.','Where biosafety, biosecurity and cyber risk meet.'],
@@ -40,7 +41,7 @@ S.view('egitim', main => {
   };
   const examRows = tr => { const x = tr === TRACKS.expert;
     return row(tr.exam, allPassed(tr), finalOk(tr), '?', x ? T('Uzman kademesi sınavı','Expert level exam') : T('Final sınavı','Final exam'), '', finalOk(tr) ? `${state[tr.key].score}/${tr.n}` : allPassed(tr) || !x ? `${tr.n} ${T('soru','questions')}` : T('Sekiz modülden sonra açılır','Opens after all eight modules'))
-      + row(tr.cert, finalOk(tr), false, '★', x ? T('Uzman kademesi belgesi','Expert level certificate') : T('Tamamlama belgesi','Certificate of completion'), '', T('PNG olarak indirilir','Downloads as PNG')); };
+      + row(tr.cert, finalOk(tr), false, '★', x ? T('Uzman kademesi belgesi','Expert level certificate') : T('Tamamlama belgesi','Certificate of completion'), '', T('PDF ve PNG, karekodlu','PDF and PNG, with QR code')); };
   const pathCards = PATHS.map(p => {
     const mods = p.mods.map(modOf).filter(Boolean);
     const done = mods.filter(m => state.passed[m.id]).length;
@@ -71,9 +72,8 @@ S.view('egitim', main => {
   </section>
   ${LEVELS.map((l, li) => `<section class="level"><header><h2>${esc(t(l.title))}</h2><p>${esc(t(l.who))}</p></header><ol class="syllabus">${l.ids.map(moduleRow).join('')}
     ${li ? examRows(li === 1 ? TRACKS.core : TRACKS.expert) : ''}</ol></section>`).join('')}
-  <p class="fine">${T('İlerleme yalnız bu tarayıcıda saklanır.','Progress is stored only in this browser.')} <button type="button" class="link" id="reset">${T('Sıfırla','Reset')}</button></p>`;
-  const ask = statCard();
-  if (ask) $('.dash', main).after(ask);
+  <p class="fine">${syncFailed() ? T('Son değişiklikler henüz hesabınıza yazılamadı; bu tarayıcıda duruyor.','The latest changes have not reached your account yet; they are kept in this browser.') : syncOn() ? T('İlerlemeniz hesabınızda saklanıyor.','Your progress is kept in your account.') : T('İlerleme yalnız bu tarayıcıda saklanır.','Progress is stored only in this browser.')} <a href="#gizlilik">${T('Değiştir','Change')}</a> <button type="button" class="link" id="reset">${T('Sıfırla','Reset')}</button></p>`;
+  $('.dash', main).after(...[consentCard(), testCard()].filter(Boolean));
   const redraw = () => {
     const y = window.scrollY, id = state.path;
     S.views.egitim($('#view'));
@@ -81,10 +81,9 @@ S.view('egitim', main => {
     if (id) $(`[data-path="${id}"]`, $('#view'))?.focus({ preventScroll: true });
   };
   main.querySelectorAll('[data-path]').forEach(b => b.addEventListener('click', () => {
-    state.path = state.path === b.dataset.path ? '' : b.dataset.path;
-    save(); redraw();
+    setPath(state.path === b.dataset.path ? '' : b.dataset.path); redraw();
   }));
-  $('#path-clear', main)?.addEventListener('click', () => { state.path = ''; save(); redraw(); });
+  $('#path-clear', main)?.addEventListener('click', () => { setPath(''); redraw(); });
   let armed = false;
   $('#reset', main).onclick = e => { if (!armed) { armed = true; e.target.textContent = T('Silmek için yeniden tıklayın','Click again to erase'); return; } reset(); resetLabs(); S.route(); };
 });
@@ -236,12 +235,47 @@ Object.values(TRACKS).forEach(tr => S.view(tr.exam, main => {
       if (statChoice() === 'yes') trackExam(expert ? 'expert' : 'core', ok).catch(() => {});
       if (ok && (!finalOk(tr) || score > state[tr.key].score)) { state[tr.key] = { score, date: new Date().toISOString().slice(0, 10) }; save(); }
       result(st, ok, score, tr.n, ok ? expert ? T('Tebrikler, uzman kademesini tamamladınız','Congratulations, you completed the expert level') : T('Tebrikler, eğitimi tamamladınız','Congratulations, you completed the course') : T(`Geçmek için ${tr.pass} doğru gerekiyor`, `You need ${tr.pass} correct to pass`),
-        ok ? `<a class="btn solid" href="#${tr.cert}">${T('Belgemi al','Get my certificate')}</a>` : `<a class="btn" href="#egitim">${T('Panele dön','Back to the path')}</a><button type="button" class="btn solid" data-start>${T('Yeniden dene','Try again')}</button>`);
+        ok ? `${!expert && postOpen() ? `<a class="btn" href="#egitim-sontest">${T('Son testi çöz','Take the post-test')}</a>` : ''}<a class="btn solid" href="#${tr.cert}">${T('Belgemi al','Get my certificate')}</a>` : `<a class="btn" href="#egitim">${T('Panele dön','Back to the path')}</a><button type="button" class="btn solid" data-start>${T('Yeniden dene','Try again')}</button>`);
     });
   };
   st.body.innerHTML = `<div class="result"><h2 tabindex="-1">${T(`${tr.n} soru, ${tr.mods.length} modülden`, `${tr.n} questions from ${tr.mods.length} modules`)}</h2><p>${T(`Geçmek için ${tr.pass} doğru. Sonuç sonda gösterilir.`, `${tr.pass} correct to pass. The result is shown at the end.`)}</p></div>`;
   st.nav.innerHTML = `<button type="button" class="btn solid" data-start>${T('Başla','Start')}</button>`;
   st.root.addEventListener('click', e => { if (running) return st.onClick(e); if (e.target.closest('[data-start]')) start(); });
+  keys(e => { if (running) st.onKey(e); });
+  st.enter(1);
+}));
+
+/* ---------- ön test ve son test ---------- */
+const N = PREPOST.length;
+function testCard(){
+  const pre = preOpen(); if (!pre && !postOpen()) return null;
+  const el = document.createElement('section'); el.className = 'consent';
+  el.innerHTML = `<div><h2>${pre ? T('Başlamadan önce kısa bir ön test','A short pre-test before you start') : T('Ne kadar ilerlediniz? Son testi çözün','How far have you come? Take the post-test')}</h2>
+    <p>${pre ? T(`${N} soru, yaklaşık 4 dakika. İsteğe bağlıdır; ilk dersi okuyunca kapanır.`, `${N} questions, about 4 minutes. Optional; it closes once you read the first lesson.`) : T(`Ön testteki ${N} soruyu yeniden çözün, iki sonucu yan yana görün.`, `Answer the same ${N} pre-test questions again and see both results side by side.`)}</p></div>
+    <div class="consent-act"><a class="btn" href="#${pre ? 'egitim-ontest' : 'egitim-sontest'}">${pre ? T('Ön testi çöz','Take the pre-test') : T('Son testi çöz','Take the post-test')}</a></div>`;
+  return el;
+}
+[['egitim-ontest', 'pre', preOpen], ['egitim-sontest', 'post', postOpen]].forEach(([view, key, open]) => S.view(view, main => {
+  if (!open()) { location.hash = 'egitim'; return; }
+  const pre = key === 'pre', st = stage(main, pre ? T('Ön test','Pre-test') : T('Son test','Post-test'), 'egitim');
+  let running = false;
+  const start = () => {
+    running = true;
+    exam(st, PREPOST, false, score => {
+      running = false;
+      state[key] = { score, date: new Date().toISOString().slice(0, 10) }; save();
+      if (!pre && statChoice() === 'yes') trackPair(state.pre.score, score).catch(() => {});
+      if (pre) result(st, true, score, N, T('Başlangıç noktanız kaydedildi','Your starting point is saved'), `<a class="btn solid" href="#${nextStep().href}">${T('İlk modüle geç','Go to the first module')}</a>`);
+      else result(st, true, score, N, T(`Ön testte ${state.pre.score}/${N}, son testte ${score}/${N}`, `Pre-test ${state.pre.score}/${N}, post-test ${score}/${N}`), `<a class="btn" href="#egitim">${T('Panele dön','Back to the path')}</a><a class="btn solid" href="#egitim-belge">${T('Belgemi al','Get my certificate')}</a>`);
+    });
+  };
+  st.body.innerHTML = `<div class="result"><h2 tabindex="-1">${pre ? T(`${N} soruyla başlangıç noktanızı görün`, `See your starting point in ${N} questions`) : T(`Aynı ${N} soruyu yeniden çözün`, `Answer the same ${N} questions again`)}</h2><p>${pre ? T('Yaklaşık 4 dakika, isteğe bağlı ve tek denemeliktir. Belgenizi etkilemez. Bilmediğiniz soruda tahmin yürütebilirsiniz; doğru yanıtlar derslerde işlenir.','About 4 minutes, optional, one attempt. It does not affect your certificate. Guess if you do not know; the lessons cover the answers.') : T('Tek denemeliktir ve belgenizi etkilemez. Sonunda iki puanınızı yan yana görürsünüz.','One attempt; it does not affect your certificate. You will see both scores side by side.')}</p></div>`;
+  st.nav.innerHTML = `${pre ? `<button type="button" class="btn" data-skip>${T('Atla, eğitime geç','Skip to the course')}</button>` : ''}<button type="button" class="btn solid" data-start>${T('Başla','Start')}</button>`;
+  st.root.addEventListener('click', e => {
+    if (running) return st.onClick(e);
+    if (e.target.closest('[data-start]')) start();
+    else if (e.target.closest('[data-skip]')) { state.preSkip = true; save(); location.hash = nextStep().href; }
+  });
   keys(e => { if (running) st.onKey(e); });
   st.enter(1);
 }));
@@ -259,19 +293,30 @@ Object.values(TRACKS).forEach(tr => S.view(tr.cert, main => {
     return;
   }
   const level = expert ? 'expert' : 'core';
-  main.innerHTML = `<header class="dash"><div><h1 data-split>${T('Belgeniz hazır','Your certificate')}</h1>
-    <form class="name"><label for="cname">${T('Belgede görünecek ad soyad','Name to appear on the certificate')}</label><input id="cname" minlength="2" maxlength="60" required autocomplete="name" value="${esc(state.name)}">
-    <div class="agree"><input type="checkbox" id="creg"><label for="creg">${T('Belgem doğrulanabilir olsun: adım, tarih ve seviye Google sunucusunda saklansın ve belge kodunu bilen herkese gösterilsin.','Make my certificate verifiable: store my name, the date and the level on a Google server and show them to anyone who has the certificate code.')} <a href="#gizlilik">${T('Gizlilik metni','Privacy notice')}</a></label></div>
-    <button class="btn solid">${T('Belgeyi hazırla','Prepare')}</button>
-    <p class="cert-msg" role="status"></p></form></div></header>
-    <div class="cert" hidden><img alt="${expert ? T('Uzman kademesi belgesi','Expert level certificate') : T('Tamamlama belgesi','Certificate of completion')}"><p><button type="button" class="btn solid" id="dl">${T('PNG olarak indir','Download PNG')}</button> <a class="btn" id="vlink" target="_blank" rel="noopener" hidden>${T('Doğrulama sayfası','Verification page')}</a> <span role="status" id="dl-status"></span></p></div>`;
-  const cv = document.createElement('canvas'), msg = $('.cert-msg', main), reg = $('#creg', main), go = $('form button', main);
+  main.innerHTML = `<header class="dash cert-head"><div><h1 data-split>${T('Belgeniz hazır','Your certificate')}</h1><p>${T('Adınızı kontrol edin, karekod eklemek isteyip istemediğinizi seçin ve belgenizi indirin.','Check your name, choose whether to add a QR code and download your certificate.')}</p></div></header>
+  <div class="cert-page">
+    <form class="cert-form card">
+      <label class="auth-field" for="cname">${T('Belgede görünecek ad soyad','Name to appear on the certificate')}<input id="cname" minlength="2" maxlength="60" required autocomplete="name" value="${esc(state.name)}"></label>
+      <div class="cert-qr"><b>${T('Karekod ve çevrim içi doğrulama','QR code and online verification')}</b>
+        <div class="agree"><input type="checkbox" id="creg"><label for="creg">${T('Belgem doğrulanabilir olsun: adım, tarih ve seviye Google sunucusunda saklansın ve belge kodunu bilen herkese gösterilsin.','Make my certificate verifiable: store my name, the date and the level on a Google server and show them to anyone who has the certificate code.')} <a href="#gizlilik">${T('Gizlilik metni','Privacy notice')}</a></label></div></div>
+      <button class="btn solid">${T('Belgeyi hazırla','Prepare')}</button>
+      <p class="cert-msg" role="status"></p></form>
+    <div class="cert" hidden><img alt="${expert ? T('Uzman kademesi belgesi','Expert level certificate') : T('Tamamlama belgesi','Certificate of completion')}">
+      <div class="cert-actions"><button type="button" class="btn solid" id="dl-pdf">${T('PDF indir','Download PDF')}</button><button type="button" class="btn" id="dl">${T('PNG indir','Download PNG')}</button>
+        <span class="cert-share" hidden><a class="btn" id="vlink" target="_blank" rel="noopener">${T('Doğrulama sayfası','Verification page')}</a><button type="button" class="btn" id="vcopy">${T('Bağlantıyı kopyala','Copy link')}</button><a class="btn" id="li" target="_blank" rel="noopener">${T('LinkedIn’e ekle','Add to LinkedIn')}</a></span></div>
+      <p role="status" id="dl-status"></p></div></div>`;
+  const cv = document.createElement('canvas'), msg = $('.cert-msg', main), reg = $('#creg', main), go = $('form .btn', main);
   let rec = null;
   const show = async () => {
     if (!state.name) return;
-    await loadFonts(); paint(cv, tr, rec);
-    const box = $('.cert', main), v = $('#vlink', main); box.hidden = false; $('img', box).src = cv.toDataURL('image/png');
-    v.hidden = !rec; if (rec) v.href = verifyUrl(rec.code);
+    await loadFonts(); await paint(cv, tr, rec);
+    const box = $('.cert', main); $('img', box).src = cv.toDataURL('image/png'); box.hidden = false;
+    $('.cert-share', box).hidden = !rec;
+    if (rec) {
+      const url = verifyUrl(rec.code), [y, mo] = rec.date.split('-');
+      $('#vlink', box).href = url;
+      $('#li', box).href = 'https://www.linkedin.com/profile/add?' + new URLSearchParams({ startTask: 'CERTIFICATION_NAME', name: expert ? T('Laboratuvar Siber Biyogüvenliği, Uzman Kademesi','Laboratory Cyberbiosecurity, Expert Level') : T('Laboratuvar Siber Biyogüvenliği','Laboratory Cyberbiosecurity'), organizationName: T('Siber Biyogüvenlik Akademi','Cyberbiosecurity Academy'), issueYear: y, issueMonth: +mo, certUrl: url, certId: rec.code });
+    }
   };
   $('form', main).onsubmit = async e => {
     e.preventDefault();
@@ -288,7 +333,9 @@ Object.values(TRACKS).forEach(tr => S.view(tr.cert, main => {
     }
     go.disabled = false; state.name = v; save(); show();
   };
-  $('#dl', main).onclick = () => download(cv, $('#dl-status', main), tr);
+  $('#dl', main).onclick = () => download(cv, $('#dl-status', main), tr, rec, 'png');
+  $('#dl-pdf', main).onclick = () => download(cv, $('#dl-status', main), tr, rec, 'pdf');
+  $('#vcopy', main).onclick = e => S.copy(verifyUrl(rec.code), e.currentTarget);
   prepareDownloads();
   go.disabled = true;
   certRecord(level).then(r => {

@@ -305,11 +305,11 @@
   }
 
   const TOOLS = [
-    ['gap-board',['Gap Board: NIST açık analizi oyunu','Gap Board: NIST gap analysis game'],['Grupça oynanan senaryo oyunu. 12 ipucuyu sınıflayın, 6 alanı puanlayın, en kritik açıkları ve düzeltmeleri belirleyin.','A group scenario game. Sort 12 clues, score 6 domains, and pick the top gaps and fixes.'],'/araclar/gap-board/index.html'],
+    ['gap-board',['Gap Board: NIST açık analizi oyunu','Gap Board: NIST gap analysis game'],['Grupça oynanan senaryo oyunu. 12 ipucuyu sınıflayın, 6 alanı puanlayın, en kritik açıkları ve düzeltmeleri belirleyin.','A group scenario game. Sort 12 clues, score 6 domains, and pick the top gaps and fixes.'],'gap-board/index.html'],
     ['varlik',['Varlık haritası ve risk','Asset map and risk'],['Varlıklarınızı yazın, risk cümlesi kurun, matrise yerleştirin.','List assets, write risk statements, place them on a matrix.'],assets],
     ['tatbikat',['Olay tatbikatı','Incident drill'],['Dört senaryoda karar verin, sonucunu görün.','Make decisions in four scenarios and see what follows.'],drill],
     ['oltalama',['Oltalamayı tanı','Spot the phishing'],['Altı e-postayı ayırt edin.','Judge six emails.'],phishing],
-    ['yedek',['Yedek planlayıcı','Backup planner'],['Yedeğinizi 3-2-1-1-0 kuralıyla sınayın.','Test your backup against 3-2-1-1-0.'],backup],
+    ['yedek',['Yedek planlayıcı','Backup planner'],['Yedeğinizi <em class="nb">3-2-1-1-0</em> kuralıyla sınayın.','Test your backup against <em class="nb">3-2-1-1-0</em>.'],backup],
     ['sop',['SOP oluşturucu','SOP builder'],['Laboratuvar prosedürünüzün taslağını çıkarın.','Draft your laboratory procedure.'],sop],
     ['yz',['YZ kullanım kontrolü','AI use check'],['Yapay zekâya sormadan önce beş soru.','Five questions before using AI.'],aiCheck],
     ['isbirligi',['İşbirliği ön kontrolü','Collaboration pre-check'],['Uluslararası ortaklıktan önce sekiz madde.','Eight items before an international partnership.'],collab],
@@ -318,14 +318,16 @@
     ['test',['Bilgi testi','Knowledge quiz'],['16 soru, anında açıklama.','16 questions with instant explanations.'],quiz],
     ['sozluk',['Sözlük','Glossary'],['Temel terimler, iki dilde.','Key terms in both languages.'],glossary]
   ];
+  const ICON = {'gap-board':'layout',varlik:'boxes',tatbikat:'siren',oltalama:'mail-warning',yedek:'database-backup',sop:'file-text',yz:'bot',isbirligi:'handshake',butunluk:'shield-check',csf:'search',test:'list-checks',sozluk:'book-open'};
   S.view('araclar', main => {
     main.innerHTML = `<section class="prog page"><div class="wrap"><h1>${t(['Araçlar','Tools'])}</h1><p>${t(['Yazdıklarınız yalnız bu tarayıcıda kalır. Araçlar birbirinden bağımsız çalışır.','What you type stays in this browser only. Each tool works independently.'])}</p>
-      <ul class="toolgrid">${TOOLS.map(([id,n,d]) => `<li><a href="#arac-${id}"><b>${t(n)}</b><span>${t(d)}</span></a></li>`).join('')}</ul></div></section>`;
+      <ul class="toolgrid">${TOOLS.map(([id,n,d]) => `<li><a href="#arac-${id}"><i data-lucide="${ICON[id]}" aria-hidden="true"></i><b>${t(n)}</b><span>${t(d)}</span></a></li>`).join('')}</ul></div></section>`;
   });
   S.view('arac', (main, id) => {
     const tool = TOOLS.find(x => x[0] === id) || TOOLS[0];
     const body = tool[3];
-    if (typeof body === 'string') {
+    if (typeof tool[3] === 'string') {
+      const body = tool[3] + '?lang=' + S.lang;
       main.innerHTML = `<section class="s-head tool-head"><div class="wrap"><p><a href="#araclar">${t(['Tüm araçlar','All tools'])}</a> · <a href="${esc(body)}" target="_blank" rel="noopener">${t(['Yeni sekmede aç','Open in new tab'])}</a></p><h1>${t(tool[1])}</h1><p>${t(tool[2])}</p></div></section><section class="tool-embed"><iframe src="${esc(body)}" title="${esc(t(tool[1]))}" loading="lazy"></iframe></section>`;
       return;
     }

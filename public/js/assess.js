@@ -274,7 +274,7 @@
       <aside class="wiz-side">
         <div class="card">
           <h3>${T('Anlık profil','Live profile')}</h3>
-          ${S.radar([{values:FNS.map(f => R.fn[f].tgt || 0), color:'var(--ink-3)', dash:true},{values:FNS.map(f => R.fn[f].cur || 0), color:'var(--teal)', fill:'rgba(14,124,123,.18)'}], FNS, {size:280, label:'live profile'})}
+          ${S.radar([{values:FNS.map(f => R.fn[f].tgt || 0), color:'var(--ink)', dash:true},{values:FNS.map(f => R.fn[f].cur || 0), color:'var(--teal)', fill:'rgba(14,124,123,.18)'}], FNS, {size:280, label:'live profile'})}
           <div class="legend"><span><i class="sw" style="background:var(--teal)"></i>${T('Mevcut','Current')}</span><span><i class="sw dash"></i>${T('Hedef','Target')}</span></div>
           <p class="mini">${T('Klavye: 0–4 yanıt seçer, ← → gezinir.','Keyboard: 0–4 picks an answer, ← → moves.')}</p>
           <a class="btn small" href="#rapor">${T('Ara raporu aç','Open interim report')}</a>
@@ -364,7 +364,7 @@
     <section><div class="wrap two-col">
       <div class="card">
         <h2>${T('İşlevlere göre profil','Profile by function')}</h2>
-        ${S.radar([{values:FNS.map(f => R.fn[f].tgt || 0), color:'var(--ink-3)', dash:true},{values:FNS.map(f => R.fn[f].cur || 0), color:'var(--teal)', fill:'rgba(14,124,123,.18)'}], FNS.map(f => f + ' ' + fnName(f)), {size:400, label:'function profile'})}
+        ${S.radar([{values:FNS.map(f => R.fn[f].tgt || 0), color:'var(--ink)', dash:true},{values:FNS.map(f => R.fn[f].cur || 0), color:'var(--teal)', fill:'rgba(14,124,123,.18)'}], FNS.map(f => f + ' ' + fnName(f)), {size:400, label:'function profile'})}
         <div class="legend"><span><i class="sw" style="background:var(--teal)"></i>${T('Mevcut profil','Current profile')}</span><span><i class="sw dash"></i>${T('Hedef profil','Target profile')}</span></div>
       </div>
       <div class="card">
@@ -396,7 +396,7 @@
         <h2>${T('106 alt kategorinin ısı haritası','Heat map of all 106 subcategories')}</h2>
         <p class="sub">${T('Bir hücreye tıklayarak tanımı, puanı ve onu belirleyen soruları görün; puanı elle düzeltebilirsiniz. Kalın çerçeve: açık ≥ 2.','Click a cell to see the definition, score and the questions behind it; you can correct the score by hand. Thick border: gap ≥ 2.')}</p>
         <div class="heat">${FNS.map(f => `<div class="hrow"><span class="hlab"><span class="fnbadge fn-${f}">${f}</span></span><div class="hcells">${R.subs.filter(s => s.fn === f).map(s =>
-          `<button type="button" class="hc ${s.status} ${s.gap >= 2 ? 'g2' : ''}" data-sub="${s.id}" style="background:${s.status === 'scored' ? S.scaleColor(s.cur) : ''}" title="${s.id} · ${s.status === 'scored' ? fmt(s.cur) : s.status === 'na' ? 'N/A' : '?'}">${s.id.slice(3)}${s.star ? '<sup>★</sup>' : ''}</button>`).join('')}</div></div>`).join('')}</div>
+          `<button type="button" class="hc ${s.status} ${s.gap >= 2 ? 'g2' : ''} ${s.status === 'scored' && [0, 4].includes(Math.round(s.cur)) ? 'inv' : ''}" data-sub="${s.id}" style="background:${s.status === 'scored' ? S.scaleColor(s.cur) : ''}" title="${s.id} · ${s.status === 'scored' ? fmt(s.cur) : s.status === 'na' ? 'N/A' : '?'}">${s.id.slice(3)}${s.star ? '<sup>★</sup>' : ''}</button>`).join('')}</div></div>`).join('')}</div>
         <div class="legend scale-legend">${S.SCALE.map(s => `<span><i class="sw" style="background:${S.scaleColor(s.v)}"></i>${esc(T(s.tr, s.en))}</span>`).join('')}<span><i class="sw" style="background:var(--na)"></i>${T('Yanıtsız / geçerli değil','Open / N/A')}</span></div>
         <div id="subdetail"></div>
       </div>

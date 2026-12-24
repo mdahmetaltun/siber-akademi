@@ -7,30 +7,36 @@
 <title>Belge doğrulama · Siber Biyogüvenlik Akademi</title>
 <link rel="icon" type="image/svg+xml" href="/brand/mark.svg">
 <style>
-:root{--paper:#F5F7FF;--card:#fff;--ink:#1D2554;--soft:#3D4573;--line:#D5DBF2;--violet:#5B47FF;--ok:#087F72;--no:#D9136A}
+:root{--paper:#F5F7FF;--card:#fff;--ink:#1D2554;--soft:#3D4573;--line:#D5DBF2;--violet:#5B47FF;--ok:#087F72;--ok-bg:#E3F8F4;--no:#B3104F;--no-bg:#FFE9F1}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--paper);color:var(--ink);font:400 1rem/1.6 'Sora Variable',ui-sans-serif,system-ui,sans-serif}
-main{width:min(620px,100%);background:var(--card);border:2px solid var(--line);border-radius:26px;overflow:hidden}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(60rem 40rem at 100% 0,#FFE9F1 0,transparent 60%),radial-gradient(60rem 40rem at 0 100%,#DDF8F3 0,transparent 60%),var(--paper);color:var(--ink);font:400 1rem/1.6 'Sora Variable',ui-sans-serif,system-ui,sans-serif}
+main{width:min(660px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(29,37,84,.35)}
 .bar{height:8px;background:linear-gradient(90deg,#19E3C8 0 25%,#5B47FF 25% 50%,#FF3D8B 50% 75%,#FFB627 75%)}
-.in{padding:clamp(22px,5vw,40px)}
+.in{padding:clamp(20px,5vw,40px)}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-header a{color:var(--ink);font-weight:700;text-decoration:none}
+header a{display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:800;line-height:1.2;letter-spacing:-.01em;text-decoration:none}
+header img{width:46px;height:46px}
 button{font:700 .95rem 'Sora Variable',sans-serif;cursor:pointer;border-radius:99px;border:2px solid var(--ink);background:none;color:var(--ink);min-height:46px;padding:8px 20px}
-h1{font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.15;letter-spacing:-.03em;margin:26px 0 14px}
-form{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+h1{font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.15;letter-spacing:-.03em;margin:30px 0 16px}
+form{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
 label{width:100%;font-weight:600;font-size:.9rem}
 input{flex:1 1 240px;min-width:0;min-height:50px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;font:500 .95rem 'IBM Plex Mono',monospace;color:var(--ink);background:#fff}
 form button{background:var(--violet);border-color:var(--violet);color:#fff}
-.res{border-left:8px solid var(--line);padding:4px 0 4px 18px}
-.res.ok{border-color:var(--ok)}.res.no{border-color:var(--no)}
-.res strong{font-size:1.35rem}.res.ok strong{color:var(--ok)}.res.no strong{color:var(--no)}
-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:12px 0 0}dt{color:var(--soft)}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
-.note{font-size:.86rem;color:var(--soft);margin:22px 0 0}
+.res{border-radius:20px;padding:clamp(18px,4vw,26px);background:var(--paper);border:2px solid var(--line)}
+.res.ok{background:var(--ok-bg);border-color:var(--ok)}.res.no{background:var(--no-bg);border-color:var(--no)}
+.head{display:flex;align-items:center;gap:14px}
+.head svg{flex:none;width:52px;height:52px}
+.res strong{font-size:1.6rem;line-height:1.15;letter-spacing:-.02em}.res.ok strong{color:var(--ok)}.res.no strong{color:var(--no)}
+.res p{margin:12px 0 0}
+dl{margin:18px 0 0;display:grid;gap:14px}dt{font-size:.86rem;color:var(--soft)}dd{margin:0;font-size:1.08rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+dl div:first-child dd{font:600 clamp(1.5rem,6vw,2rem)/1.2 'Source Serif 4 Variable',Georgia,serif}
+.note{font-size:.88rem;color:var(--soft);margin:24px 0 0;padding-top:18px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
 <main><div class="bar"></div><div class="in">
-  <header><a href="/" id="home"></a><button type="button" id="lang"></button></header>
+  <header><a href="/"><img src="/brand/mark.svg" alt="" width="46" height="46"><span id="home"></span></a><button type="button" id="lang"></button></header>
   <h1 id="title"></h1>
   <div id="out" role="status" aria-live="polite"></div>
   <form id="form"><label for="kod" id="lab"></label><input id="kod" name="kod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="SBG-20261224-…"><button id="go"></button></form>

@@ -29,7 +29,7 @@ S.view('home', main => {
         <a href="#${unlocked(i) ? 'egitim-' + m.id : 'egitim'}"><span class="num">${i + 1}</span><h3>${esc(t(m.title))}</h3>
         <span class="status">${state.passed[m.id] ? T('Geçildi','Passed') : unlocked(i) ? T('Açık','Open') : T('Sırada','Up next')}</span></a></li>`).join('')}
       <li class="cert-card"><a href="#egitim-belge"><span class="num">★</span><h3>${T('Tamamlama belgesi','Certificate of completion')}</h3><span class="status">${T('Final sınavından sonra','After the final exam')}</span></a></li>
-      <li class="open c1"><a href="#egitim-${(X.find(m => !state.passed[m.id]) || X[0]).id}"><span class="num">10–${M.length + X.length}</span><h3>${T('Uzman kademesi: sekiz modül','Expert level: eight modules')}</h3><span class="status">${T('Açık, ayrı belgeli','Open, own certificate')}</span></a></li>
+      <li class="open c1 wide"><a href="#egitim-${(X.find(m => !state.passed[m.id]) || X[0]).id}"><span class="num">10–${M.length + X.length}</span><h3>${T('Uzman kademesi: sekiz modül','Expert level: eight modules')}</h3><span class="status">${T('Açık, ayrı belgeli','Open, own certificate')}</span></a></li>
     </ol></div>
   </section>
 

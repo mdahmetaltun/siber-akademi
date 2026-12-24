@@ -17,10 +17,10 @@ S.view('gapboard', main => {
       <p>${esc(desc)}</p>
     </div>
     <div class="row gbb-actions">
-      <a href="gap-board/index.html" target="_blank" rel="noopener" class="btn solid small">${T('Yeni sekmede aç','Open in new tab')}</a>
+      <a href="gap-board/index.html?lang=${S.lang}" target="_blank" rel="noopener" class="btn solid small">${T('Yeni sekmede aç','Open in new tab')}</a>
     </div>
   </header>
   <section class="tool-embed gbb-embed">
-    <iframe src="gap-board/index.html" title="${esc(title)}" loading="lazy"></iframe>
+    <iframe src="gap-board/index.html?lang=${S.lang}" title="${esc(title)}" loading="lazy"></iframe>
   </section>`;
 });

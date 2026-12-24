@@ -1,28 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="../brand/mark.svg">
+<script>try{var t=localStorage.getItem("cbs.theme");if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
 <title>Helikon Gap Board</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
+@font-face{font-family:'Sora';src:url(sora-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'Sora';src:url(sora-latin-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
 /* Layout: a facilitator console — timer band on top, group tabs, then the worksheet (clues | domains) and a cross-group summary. */
 :root{
-  --bg:#FFFAF3; --surface:#FFFFFF; --sunk:#FFF0E2; --line:#EFE3D3; --fg:#22180C; --fg2:#4F3F2C; --mute:#6E5D48;
-  --accent:#E2560A; --accent-ink:#A84300; --sky:#00679A; --sky-bg:#E2F4FD; --target:#1A7F4B;
-  --crit:#B42318; --crit-bg:#FDE7E5; --high:#9A5B00; --high-bg:#FFF1D6; --med:#3D5A6E; --med-bg:#E8EEF2;
-  --band:#16110A; --band-fg:#FFF6EA; --band-mute:#DCCBB0; --hot:#FFD60A;
-  --f-display:'Source Serif 4',Georgia,serif; --f-body:'IBM Plex Sans',Arial,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --bg:#F5F7FF; --surface:#FFFFFF; --sunk:#EEF1FF; --line:#D5DBF2; --fg:#1D2554; --fg2:#3D4573; --mute:#4A5280;
+  --accent:#5B47FF; --accent-ink:#4A37E8; --sky:#087F72; --sky-bg:#D8F7F2; --target:#D9136A;
+  --crit:#B3104F; --crit-bg:#FFE3EE; --high:#8A5A00; --high-bg:#FFF0CC; --med:#3D4573; --med-bg:#E3E8FB;
+  --band:#1D2554; --band-fg:#F5F7FF; --band-mute:#B4BCEA; --hot:#FFB627;
+  --f-display:'Sora',system-ui,sans-serif; --f-body:'Sora',system-ui,sans-serif; --f-mono:ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#16110A; --surface:#211910; --sunk:#2A2015; --line:#3B2E1F; --fg:#FFF6EA; --fg2:#E5D6BF; --mute:#BFAB8E;
-  --accent:#FF7A2E; --accent-ink:#FFA45C; --sky:#5CC8FF; --sky-bg:#0D2A3A; --target:#4CD38A;
-  --crit:#FF8A80; --crit-bg:#3A1512; --high:#FFC861; --high-bg:#33240A; --med:#A9C3D6; --med-bg:#1C2830;
-  --band:#0D0905; --band-fg:#FFF6EA; --band-mute:#DCCBB0; --hot:#FFD60A; color-scheme:dark}}
+  --bg:#0F1535; --surface:#1B2352; --sunk:#151C44; --line:#36407A; --fg:#F5F7FF; --fg2:#C7CFF0; --mute:#AAB4E0;
+  --accent:#9A8FFF; --accent-ink:#B7AFFF; --sky:#19E3C8; --sky-bg:#0D3A44; --target:#FF7AB0;
+  --crit:#FF8FBC; --crit-bg:#4A1535; --high:#FFC861; --high-bg:#3D3010; --med:#C7CFF0; --med-bg:#2A3468;
+  --band:#0A0F2A; --band-fg:#F5F7FF; --band-mute:#AAB4E0; --hot:#FFB627; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#16110A; --surface:#211910; --sunk:#2A2015; --line:#3B2E1F; --fg:#FFF6EA; --fg2:#E5D6BF; --mute:#BFAB8E;
-  --accent:#FF7A2E; --accent-ink:#FFA45C; --sky:#5CC8FF; --sky-bg:#0D2A3A; --target:#4CD38A;
-  --crit:#FF8A80; --crit-bg:#3A1512; --high:#FFC861; --high-bg:#33240A; --med:#A9C3D6; --med-bg:#1C2830;
-  --band:#0D0905; --band-fg:#FFF6EA; --band-mute:#DCCBB0; --hot:#FFD60A; color-scheme:dark}
+  --bg:#0F1535; --surface:#1B2352; --sunk:#151C44; --line:#36407A; --fg:#F5F7FF; --fg2:#C7CFF0; --mute:#AAB4E0;
+  --accent:#9A8FFF; --accent-ink:#B7AFFF; --sky:#19E3C8; --sky-bg:#0D3A44; --target:#FF7AB0;
+  --crit:#FF8FBC; --crit-bg:#4A1535; --high:#FFC861; --high-bg:#3D3010; --med:#C7CFF0; --med-bg:#2A3468;
+  --band:#0A0F2A; --band-fg:#F5F7FF; --band-mute:#AAB4E0; --hot:#FFB627; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--band)}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.band{background:var(--band);color:var(--band-fg);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
@@ -35,19 +42,19 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;paddin
 .phase{display:flex;flex-direction:column;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--band-mute);min-width:150px}
 .phase strong{font-size:15px;letter-spacing:0;text-transform:none;color:var(--band-fg);font-weight:600}
 .track{display:flex;gap:3px;width:100%;order:9}
-.track i{display:block;height:6px;border-radius:3px;background:#3B2E1F;position:relative;overflow:hidden}
+.track i{display:block;height:6px;border-radius:3px;background:#3A4378;position:relative;overflow:hidden}
 .track i b{position:absolute;inset:0 auto 0 0;background:var(--accent)}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;font-weight:600}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.band button{background:transparent;color:var(--band-fg);border-color:#4A3A27}
-.band button.go{background:var(--accent);border-color:var(--accent);color:#16110A}
+.band button{background:transparent;color:var(--band-fg);border-color:#56609C}
+.band button.go{background:#5B47FF;border-color:#5B47FF;color:#fff}
 nav.groups{display:flex;gap:6px;flex-wrap:wrap;padding-block:16px 8px}
 nav.groups button{border-radius:999px;padding:8px 16px}
 nav.groups button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 nav.groups .tag{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--accent-ink);margin-left:6px}
 nav.groups button[aria-pressed="true"] .tag{color:var(--hot)}
-.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;padding-block:8px 24px}
-@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(664px,1.4fr);gap:20px;padding-block:8px 24px}
+@media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
 section.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 h2{font-family:var(--f-display);font-size:21px;margin:0;text-wrap:balance}
@@ -91,56 +98,62 @@ td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:ce
 footer{color:var(--mute);font-size:13px;padding-block:0 32px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-
+</head>
+<body>
 <header class="band">
   <div class="wrap">
-    <div class="brand"><b>Helikon Gap Board</b><span>Cyberbiosecurity workshop · Vulnerabilities &amp; gaps</span></div>
-    <div class="timer" aria-live="polite">
-      <div class="phase"><span id="phaseStep">Ready</span><strong id="phaseName">Group work · 23 min</strong></div>
+    <div class="brand"><b>Helikon Gap Board</b><span data-tr="Siber biyogüvenlik · Zafiyetler ve açıklar">Cyberbiosecurity workshop · Vulnerabilities &amp; gaps</span></div>
+    <div class="timer" >
+      <div class="phase" aria-live="polite"><span id="phaseStep"></span><strong id="phaseName"></strong></div>
       <div class="clock" id="clock">23:00</div>
-      <button class="go" id="startBtn" type="button">Start</button>
-      <button id="nextBtn" type="button">Next phase</button>
-      <button id="resetBtn" type="button">Reset</button>
+      <button class="go" id="startBtn" type="button"></button>
+      <button id="nextBtn" type="button" data-tr="Sonraki aşama">Next phase</button>
+      <button id="resetBtn" type="button" data-tr="Sıfırla">Reset</button>
     </div>
     <div class="track" id="track" aria-hidden="true"></div>
   </div>
 </header>
 
 <main class="wrap">
-  <nav class="groups" id="groups" aria-label="Groups"></nav>
+  <nav class="groups" id="groups" aria-label="Groups" data-tr-label="Gruplar"></nav>
   <div class="grid">
     <section class="panel" aria-labelledby="h-clues">
-      <div class="ph"><div><div class="eyebrow">Step 1 · 6 min</div><h2 id="h-clues">Sort the twelve clues</h2></div><span class="hint" id="clueCount"></span></div>
+      <div class="ph"><div><div class="eyebrow" data-tr="1. adım · 6 dk">Step 1 · 6 min</div><h2 id="h-clues" data-tr="On iki ipucunu sınıflandırın">Sort the twelve clues</h2></div><span class="hint" id="clueCount"></span></div>
       <div class="clues" id="clues"></div>
     </section>
     <section class="panel" aria-labelledby="h-dom">
-      <div class="ph"><div><div class="eyebrow">Steps 2–3 · 17 min</div><h2 id="h-dom">Score and rank six domains</h2></div><span class="hint">0 absent · 1 ad hoc · 2 defined · 3 managed</span></div>
+      <div class="ph"><div><div class="eyebrow" data-tr="2–3. adım · 17 dk">Steps 2–3 · 17 min</div><h2 id="h-dom" data-tr="Altı alanı puanlayın ve sıralayın">Score and rank six domains</h2></div><span class="hint" data-tr="0 yok · 1 plansız · 2 tanımlı · 3 yönetilen">0 absent · 1 ad hoc · 2 defined · 3 managed</span></div>
       <div class="table"><table>
-        <thead><tr><th scope="col">Domain</th><th scope="col">Current</th><th scope="col">Target</th><th scope="col">Impact</th><th scope="col">Effort</th><th scope="col">Gap</th><th scope="col">Priority</th></tr></thead>
+        <thead><tr><th scope="col" data-tr="Alan">Domain</th><th scope="col" data-tr="Mevcut">Current</th><th scope="col" data-tr="Hedef">Target</th><th scope="col" data-tr="Etki">Impact</th><th scope="col" data-tr="Çaba">Effort</th><th scope="col" data-tr="Açık">Gap</th><th scope="col" data-tr="Öncelik">Priority</th></tr></thead>
         <tbody id="domRows"></tbody>
       </table></div>
       <div class="top3" id="top3"></div>
       <div class="row" style="margin-top:14px">
-        <button type="button" id="copyBtn">Copy group summary</button>
-        <button type="button" id="clearBtn">Clear this group</button>
+        <button type="button" id="copyBtn" data-tr="Grup özetini kopyala">Copy group summary</button>
+        <button type="button" id="clearBtn"></button>
         <span class="status" id="status" role="status"></span>
       </div>
     </section>
   </div>
   <section class="panel summary" aria-labelledby="h-sum">
-    <div class="ph"><div><div class="eyebrow">Report-out · 10 min</div><h2 id="h-sum">All groups at a glance</h2></div><span class="hint">Priority = gap × impact · ★ = in that group’s top three</span></div>
+    <div class="ph"><div><div class="eyebrow" data-tr="Sunum · 10 dk">Report-out · 10 min</div><h2 id="h-sum" data-tr="Bütün gruplar bir arada">All groups at a glance</h2></div><span class="hint" data-tr="Öncelik = açık × etki · ★ = grubun ilk üçü">Priority = gap × impact · ★ = in that group’s top three</span></div>
     <div class="table"><table class="heat"><thead id="sumHead"></thead><tbody id="sumBody"></tbody></table></div>
-    <div class="legend"><span style="--c:var(--crit-bg)">priority 6–9</span><span style="--c:var(--high-bg)">3–5</span><span style="--c:var(--med-bg)">1–2</span></div>
+    <div class="legend"><span style="--c:var(--crit-bg)" data-tr="öncelik 6–9">priority 6–9</span><span style="--c:var(--high-bg)">3–5</span><span style="--c:var(--med-bg)">1–2</span></div>
   </section>
-  <footer>Helikon is a fictional biological research laboratory for the HSP Cyberbiosecurity Workshop. The Example tab holds illustrative scores. Entries stay in this browser only.</footer>
+  <footer data-tr="Helikon, siber biyogüvenlik çalıştayı için hazırlanmış kurgusal bir biyolojik araştırma laboratuvarıdır. Örnek sekmesindeki puanlar temsilîdir. Yazdıklarınız yalnız bu tarayıcıda kalır.">Helikon is a fictional biological research laboratory for the HSP Cyberbiosecurity Workshop. The Example tab holds illustrative scores. Entries stay in this browser only.</footer>
 </main>
 
 <script>
 (function(){
-const DOM=[["IAM","Identity & access","PR.AA"],["DATA","Data protection","PR.DS"],["3RD","Third-party access","GV.SC"],["MON","Monitoring","DE.CM"],["BKP","Backups & recovery","RC.RP"],["IR","Incident readiness","RS.MA"]];
-const CLUES=["Former PhD student’s LIMS and VPN accounts still active five months after graduating", "One shared lab login (and no MFA) gives admin access to the genome-analysis server for 41 people", "Clinical sample sheets with patient identifiers reach partners by personal e-mail and USB stick", "Genomic data linked to patients sits unlabelled on an open shared drive", "Sequencing service provider keeps a permanent remote desktop to the analysis server", "Partner university shares datasets through a public cloud link", "Logs kept 14 days; sequencer and mass-spectrometer PCs are not logged at all", "No alert when someone bulk-downloads the sequence data store or the LIMS", "Raw sequence data is backed up nightly to a NAS on the same domain", "Nobody has ever restored the LIMS and sample inventory from backup", "Incident plan from 2021 names no owner for SGB, KVKK or ethics-board and sponsor notice", "Researchers get ‘collaboration’ e-mails with datasets and macro files to open; no easy way to report them"];
-const PHASES=[["Step 1","Classify the clues",6],["Step 2","Score current and target",10],["Step 3","Rank and choose three",7],["Report-out","90 seconds per group",10]];
-const GROUPS=["Example","Group 1","Group 2","Group 3","Group 4","Group 5","Group 6"];
+let saved=null;try{saved=JSON.parse(localStorage.getItem("cbs.lang"))}catch(e){}
+const TR=(new URLSearchParams(location.search).get("lang")||saved||"tr")!=="en",T=(en,tr)=>TR?tr:en;
+document.documentElement.lang=TR?"tr":"en";
+if(TR){document.querySelectorAll("[data-tr]").forEach(e=>{e.textContent=e.dataset.tr});document.querySelectorAll("[data-tr-label]").forEach(e=>e.setAttribute("aria-label",e.dataset.trLabel));document.title="Helikon Gap Board: açık analizi oyunu"}
+const DOM=[["IAM",T("Identity & access","Kimlik ve erişim"),"PR.AA"],["DATA",T("Data protection","Veri koruma"),"PR.DS"],["3RD",T("Third-party access","Üçüncü taraf erişimi"),"GV.SC"],["MON",T("Monitoring","İzleme"),"DE.CM"],["BKP",T("Backups & recovery","Yedek ve kurtarma"),"RC.RP"],["IR",T("Incident readiness","Olaya hazırlık"),"RS.MA"]];
+const CODE=c=>TR?({IAM:"Kimlik",DATA:"Veri","3RD":"3. taraf",MON:"İzleme",BKP:"Yedek",IR:"Olay"})[c]||c:c,SEV=v=>TR?({Crit:"Kritik",High:"Yüksek",Med:"Orta"})[v]||v:v;
+const CLUES=TR?["Eski bir doktora öğrencisinin LIMS ve VPN hesapları, mezuniyetinden beş ay sonra hâlâ açık","Tek bir ortak laboratuvar hesabı (MFA yok) 41 kişiye genom analiz sunucusunda yönetici yetkisi veriyor","Hasta kimliği içeren klinik numune listeleri ortaklara kişisel e-posta ve USB bellekle gidiyor","Hastalarla eşleşen genom verisi, etiketsiz olarak herkese açık ortak klasörde duruyor","Dizileme hizmeti veren firma, analiz sunucusuna sürekli açık uzak masaüstü bağlantısı tutuyor","Ortak üniversite, veri setlerini herkese açık bir bulut bağlantısıyla paylaşıyor","Kayıtlar 14 gün tutuluyor; dizileme ve kütle spektrometresi bilgisayarları hiç kayıt altında değil","Biri dizi verisi deposunu ya da LIMS’i toplu indirirse uyarı gelmiyor","Ham dizi verisi her gece aynı etki alanındaki bir NAS’a yedekleniyor","LIMS ve numune envanteri yedekten bugüne kadar hiç geri yüklenmedi","2021 tarihli olay planında SGB, KVKK, etik kurul ve destekleyici bildirimleri için sorumlu yazmıyor","Araştırmacılara, açmaları istenen veri seti ve makrolu dosyalar içeren ‘işbirliği’ e-postaları geliyor; bildirmenin kolay bir yolu yok"]:["Former PhD student’s LIMS and VPN accounts still active five months after graduating", "One shared lab login (and no MFA) gives admin access to the genome-analysis server for 41 people", "Clinical sample sheets with patient identifiers reach partners by personal e-mail and USB stick", "Genomic data linked to patients sits unlabelled on an open shared drive", "Sequencing service provider keeps a permanent remote desktop to the analysis server", "Partner university shares datasets through a public cloud link", "Logs kept 14 days; sequencer and mass-spectrometer PCs are not logged at all", "No alert when someone bulk-downloads the sequence data store or the LIMS", "Raw sequence data is backed up nightly to a NAS on the same domain", "Nobody has ever restored the LIMS and sample inventory from backup", "Incident plan from 2021 names no owner for SGB, KVKK or ethics-board and sponsor notice", "Researchers get ‘collaboration’ e-mails with datasets and macro files to open; no easy way to report them"];
+const PHASES=[[T("Step 1","1. adım"),T("Classify the clues","İpuçlarını sınıflandırın"),6],[T("Step 2","2. adım"),T("Score current and target","Mevcut ve hedefi puanlayın"),10],[T("Step 3","3. adım"),T("Rank and choose three","Sıralayın, üç alan seçin"),7],[T("Report-out","Sunum"),T("90 seconds per group","Grup başına 90 saniye"),10]];
+const GROUPS=[T("Example","Örnek")].concat([1,2,3,4,5,6].map(n=>T("Group ","Grup ")+n));
 const KEY="helikon-gap-board-v1";
 function blankGroup(){return{clues:CLUES.map(()=>({d:"",s:""})),dom:DOM.map(()=>({c:"",t:"",i:"",e:""})),fix:{},owner:{}}}
 function example(){const g=blankGroup();
@@ -148,8 +161,8 @@ function example(){const g=blankGroup();
   g.clues=map.map(([d,s])=>({d,s}));
   const sc=[[1,3,3,1],[1,3,3,3],[0,2,3,1],[1,3,2,3],[2,3,2,1],[1,3,2,1]];
   g.dom=sc.map(([c,t,i,e])=>({c:String(c),t:String(t),i:String(i),e:String(e)}));
-  g.fix={IAM:"Personal accounts and MFA on LIMS, VPN and analysis servers; disable leavers within 24 h",DATA:"Label patient-linked data; share only de-identified sets through a logged workflow","3RD":"Replace the permanent RDP with a time-bound jump host"};
-  g.owner={IAM:"CISO",DATA:"Lab IT lead","3RD":"CISO + procurement"};return g}
+  g.fix={IAM:T("Personal accounts and MFA on LIMS, VPN and analysis servers; disable leavers within 24 h","LIMS, VPN ve analiz sunucularında kişisel hesap ve MFA; ayrılanların hesabı 24 saatte kapatılır"),DATA:T("Label patient-linked data; share only de-identified sets through a logged workflow","Hastayla eşleşen veriyi etiketleyin; yalnız kimliksizleştirilmiş setleri kayıtlı akışla paylaşın"),"3RD":T("Replace the permanent RDP with a time-bound jump host","Sürekli uzak masaüstü yerine süreli erişim veren ara sunucu")};
+  g.owner={IAM:T("CISO","Bilgi güvenliği yöneticisi"),DATA:T("Lab IT lead","Laboratuvar BT sorumlusu"),"3RD":T("CISO + procurement","Bilgi güvenliği yöneticisi ve satın alma")};return g}
 let state={active:0,groups:GROUPS.map((_,k)=>k===0?example():blankGroup()),timer:{phase:0,left:PHASES[0][2]*60,running:false,started:false}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.groups&&s.groups.length===GROUPS.length){state=s;state.timer.running=false}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
@@ -160,30 +173,30 @@ function calc(g){return DOM.map(([code,name,csf],k)=>{const r=g.dom[k];const c=r
   let q=null;if(p!==null&&e!==null){const hi=p>=4,easy=e<=2;q=hi&&easy?"quick":hi?"major":easy?"fill":"later"}
   return{code,name,csf,c,t,i,e,gap,p,q}})}
 function top3(g){return calc(g).filter(r=>r.p!==null&&r.p>0).sort((a,b)=>b.p-a.p||(a.e??9)-(b.e??9)).slice(0,3)}
-const QL={quick:["Quick win","q-quick"],major:["Major project","q-major"],fill:["Fill-in","q-fill"],later:["Later","q-later"]};
+const QL={quick:[T("Quick win","Hızlı kazanım"),"q-quick"],major:[T("Major project","Büyük proje"),"q-major"],fill:[T("Fill-in","Ara iş"),"q-fill"],later:[T("Later","Sonra"),"q-later"]};
 function pcls(p){return p>=6?"p-hi":p>=3?"p-md":"p-lo"}
-function opts(vals,cur,ph){return `<option value="">${ph}</option>`+vals.map(v=>`<option value="${v}"${String(cur)===String(v)?" selected":""}>${v}</option>`).join("")}
-function renderGroups(){$("groups").innerHTML=GROUPS.map((n,k)=>`<button type="button" id="grp-${k}" aria-pressed="${k===state.active}" data-g="${k}">${n}${k===0?'<span class="tag">illustrative</span>':""}</button>`).join("")}
+function opts(vals,cur,ph){return `<option value="">${ph}</option>`+vals.map(v=>`<option value="${v}"${String(cur)===String(v)?" selected":""}>${SEV(CODE(v))}</option>`).join("")}
+function renderGroups(){$("groups").innerHTML=GROUPS.map((n,k)=>`<button type="button" id="grp-${k}" aria-pressed="${k===state.active}" data-g="${k}">${n}${k===0?`<span class="tag">${T("illustrative","temsilî")}</span>`:""}</button>`).join("")}
 function renderClues(){const g=state.groups[state.active];
   $("clues").innerHTML=CLUES.map((t,k)=>{const c=g.clues[k];return `<div class="clue" data-sev="${c.s}"><code>C${String(k+1).padStart(2,"0")}</code><p>${esc(t)}</p><div class="ctl">
-    <label class="hint" for="cd-${k}" style="position:absolute;left:-9999px">Domain for clue ${k+1}</label><select id="cd-${k}" data-clue="${k}" data-f="d">${opts(DOM.map(d=>d[0]),c.d,"Domain…")}</select>
-    <label class="hint" for="cs-${k}" style="position:absolute;left:-9999px">Severity for clue ${k+1}</label><select id="cs-${k}" data-clue="${k}" data-f="s">${opts(["Crit","High","Med"],c.s,"Severity…")}</select></div></div>`}).join("");
-  const n=g.clues.filter(c=>c.d&&c.s).length;$("clueCount").textContent=`${n} of 12 placed`}
+    <label class="hint" for="cd-${k}" style="position:absolute;left:-9999px">${T("Domain for clue","İpucu alanı")} ${k+1}</label><select id="cd-${k}" data-clue="${k}" data-f="d">${opts(DOM.map(d=>d[0]),c.d,T("Domain…","Alan…"))}</select>
+    <label class="hint" for="cs-${k}" style="position:absolute;left:-9999px">${T("Severity for clue","İpucu önemi")} ${k+1}</label><select id="cs-${k}" data-clue="${k}" data-f="s">${opts(["Crit","High","Med"],c.s,T("Severity…","Önem…"))}</select></div></div>`}).join("");
+  const n=g.clues.filter(c=>c.d&&c.s).length;$("clueCount").textContent=T(`${n} of 12 placed`,`${n}/12 yerleştirildi`)}
 function renderDomains(){const g=state.groups[state.active];const rows=calc(g);
-  $("domRows").innerHTML=rows.map((r,k)=>{const src=g.dom[k];const sel=(f,vals,lab)=>`<select id="d${f}-${k}" aria-label="${lab} for ${esc(r.name)}" data-dom="${k}" data-f="${f}">${opts(vals,src[f],"–")}</select>`;
+  $("domRows").innerHTML=rows.map((r,k)=>{const src=g.dom[k];const sel=(f,vals,lab)=>`<select id="d${f}-${k}" aria-label="${lab}: ${esc(r.name)}" data-dom="${k}" data-f="${f}">${opts(vals,src[f],"–")}</select>`;
     const clueN=g.clues.filter(c=>c.d===r.code).length;
-    return `<tr><td class="dname">${esc(r.name)}<small>${r.code} · ${r.csf}${clueN?` · ${clueN} clue${clueN>1?"s":""}`:""}</small></td>
-    <td>${sel("c",[0,1,2,3],"Current level")}</td><td>${sel("t",[0,1,2,3],"Target level")}</td><td>${sel("i",[1,2,3],"Impact")}</td><td>${sel("e",[1,2,3],"Effort")}</td>
-    <td class="num"><div class="bar" title="current vs target">${r.c!==null?`<b style="width:${r.c/3*100}%"></b>`:""}${r.t!==null?`<i style="left:calc(${r.t/3*100}% - 2px)"></i>`:""}</div>${r.gap!==null?r.gap:"–"}</td>
+    return `<tr><td class="dname">${esc(r.name)}<small>${CODE(r.code)} · ${r.csf}${clueN?` · ${clueN} ${T(clueN>1?"clues":"clue","ipucu")}`:""}</small></td>
+    <td>${sel("c",[0,1,2,3],T("Current level","Mevcut düzey"))}</td><td>${sel("t",[0,1,2,3],T("Target level","Hedef düzey"))}</td><td>${sel("i",[1,2,3],T("Impact","Etki"))}</td><td>${sel("e",[1,2,3],T("Effort","Çaba"))}</td>
+    <td class="num"><div class="bar" title="${T("current vs target","mevcut ve hedef")}">${r.c!==null?`<b style="width:${r.c/3*100}%"></b>`:""}${r.t!==null?`<i style="left:calc(${r.t/3*100}% - 2px)"></i>`:""}</div>${r.gap!==null?r.gap:"–"}</td>
     <td class="num">${r.p!==null?`<span class="prio ${pcls(r.p)}">${r.p}</span>`:"–"}</td></tr>`}).join("");
   const t=top3(g);
-  $("top3").innerHTML=t.length?t.map((r,k)=>{const q=r.q?QL[r.q]:null;return `<div class="pick"><div class="row" style="justify-content:space-between"><span class="rank">${k+1}</span>${q?`<span class="quad ${q[1]}">${q[0]}</span>`:'<span class="hint">set effort</span>'}</div>
-    <h3>${esc(r.name)} <span class="hint">· priority ${r.p}</span></h3>
-    <label class="hint" for="fx-${r.code}">Top fix</label><textarea id="fx-${r.code}" data-fix="${r.code}" placeholder="What starts on Monday?">${esc(g.fix[r.code]||"")}</textarea>
-    <label class="hint" for="ow-${r.code}">Owner</label><input id="ow-${r.code}" data-owner="${r.code}" placeholder="A name or a role" value="${esc(g.owner[r.code]||"")}"></div>`}).join(""):
-    `<div class="empty" style="grid-column:1/-1">Score current, target and impact for each domain; the three highest priorities appear here with space for a fix and an owner.</div>`;
-  const qw=t.some(r=>r.q==="quick");$("status").textContent=t.length===3&&!qw?"Rule: at least one of the three should be a quick win.":""}
-function renderSummary(){$("sumHead").innerHTML=`<tr><th scope="col">Domain</th>${GROUPS.map(n=>`<th scope="col" style="text-align:center">${n}</th>`).join("")}</tr>`;
+  $("top3").innerHTML=t.length?t.map((r,k)=>{const q=r.q?QL[r.q]:null;return `<div class="pick"><div class="row" style="justify-content:space-between"><span class="rank">${k+1}</span>${q?`<span class="quad ${q[1]}">${q[0]}</span>`:`<span class="hint">${T("set effort","çabayı seçin")}</span>`}</div>
+    <h3>${esc(r.name)} <span class="hint">· ${T("priority","öncelik")} ${r.p}</span></h3>
+    <label class="hint" for="fx-${r.code}">${T("Top fix","İlk düzeltme")}</label><textarea id="fx-${r.code}" data-fix="${r.code}" placeholder="${T("What starts on Monday?","Pazartesi ne başlıyor?")}">${esc(g.fix[r.code]||"")}</textarea>
+    <label class="hint" for="ow-${r.code}">${T("Owner","Sorumlu")}</label><input id="ow-${r.code}" data-owner="${r.code}" placeholder="${T("A name or a role","Ad ya da görev")}" value="${esc(g.owner[r.code]||"")}"></div>`}).join(""):
+    `<div class="empty" style="grid-column:1/-1">${T("Score current, target and impact for each domain; the three highest priorities appear here with space for a fix and an owner.","Her alan için mevcut, hedef ve etkiyi puanlayın; en yüksek üç öncelik, düzeltme ve sorumlu alanlarıyla burada görünür.")}</div>`;
+  const qw=t.some(r=>r.q==="quick");$("status").textContent=t.length===3&&!qw?T("Rule: at least one of the three should be a quick win.","Kural: üçünden en az biri hızlı kazanım olmalı."):""}
+function renderSummary(){$("sumHead").innerHTML=`<tr><th scope="col">${T("Domain","Alan")}</th>${GROUPS.map(n=>`<th scope="col" style="text-align:center">${n}</th>`).join("")}</tr>`;
   const tops=state.groups.map(g=>top3(g).map(r=>r.code));const all=state.groups.map(calc);
   $("sumBody").innerHTML=DOM.map(([code,name],k)=>`<tr><td class="dname">${esc(name)}</td>${all.map((rows,gi)=>{const p=rows[k].p;return `<td class="cell">${p===null?'<span class="hint">–</span>':`<span class="prio ${pcls(p)}">${p}${tops[gi].includes(code)?" ★":""}</span>`}</td>`}).join("")}</tr>`).join("")}
 function renderAll(){renderGroups();renderClues();renderDomains();renderSummary();renderTimer()}
@@ -193,24 +206,27 @@ document.addEventListener("change",e=>{const el=e.target,g=state.groups[state.ac
 document.addEventListener("input",e=>{const el=e.target,g=state.groups[state.active];
   if(el.dataset.fix){g.fix[el.dataset.fix]=el.value;save()} if(el.dataset.owner){g.owner[el.dataset.owner]=el.value;save()}});
 $("groups").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;state.active=+b.dataset.g;save();renderAll()});
-$("clearBtn").addEventListener("click",()=>{const b=$("clearBtn");if(b.dataset.armed){state.groups[state.active]=state.active===0?example():blankGroup();delete b.dataset.armed;b.textContent="Clear this group";save();renderAll();$("status").textContent="Cleared."}else{b.dataset.armed="1";b.textContent="Click again to clear";setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent="Clear this group"}},4000)}});
+$("clearBtn").addEventListener("click",()=>{const b=$("clearBtn");if(b.dataset.armed){state.groups[state.active]=state.active===0?example():blankGroup();delete b.dataset.armed;b.textContent=T("Clear this group","Bu grubu temizle");save();renderAll();$("status").textContent=T("Cleared.","Temizlendi.")}else{b.dataset.armed="1";b.textContent=T("Click again to clear","Temizlemek için yeniden tıklayın");setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=T("Clear this group","Bu grubu temizle")}},4000)}});
 $("copyBtn").addEventListener("click",()=>{const g=state.groups[state.active];const t=top3(g);
-  const txt=[`${GROUPS[state.active]} · Helikon gap assessment`,...calc(g).map(r=>`${r.name}: current ${r.c??"–"}, target ${r.t??"–"}, gap ${r.gap??"–"}, impact ${r.i??"–"}, priority ${r.p??"–"}`),"Top three:",...t.map((r,k)=>`${k+1}. ${r.name} (priority ${r.p}${r.q?", "+QL[r.q][0]:""}) · fix: ${g.fix[r.code]||"–"} · owner: ${g.owner[r.code]||"–"}`)].join("\n");
-  const ok=()=>$("status").textContent="Summary copied.";
+  const txt=[`${GROUPS[state.active]} · ${T("Helikon gap assessment","Helikon açık analizi")}`,...calc(g).map(r=>`${r.name}: ${T("current","mevcut")} ${r.c??"–"}, ${T("target","hedef")} ${r.t??"–"}, ${T("gap","açık")} ${r.gap??"–"}, ${T("impact","etki")} ${r.i??"–"}, ${T("priority","öncelik")} ${r.p??"–"}`),T("Top three:","İlk üç:"),...t.map((r,k)=>`${k+1}. ${r.name} (${T("priority","öncelik")} ${r.p}${r.q?", "+QL[r.q][0]:""}) · ${T("fix","düzeltme")}: ${g.fix[r.code]||"–"} · ${T("owner","sorumlu")}: ${g.owner[r.code]||"–"}`)].join("\n");
+  const ok=()=>$("status").textContent=T("Summary copied.","Özet kopyalandı.");
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok).catch(()=>fallback(txt))}else fallback(txt)});
-function fallback(txt){const ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("aria-label","Group summary");ta.style.width="100%";ta.style.minHeight="160px";$("status").textContent="Select the text below and copy it.";$("status").after(ta);ta.select()}
+function fallback(txt){const ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("aria-label",T("Group summary","Grup özeti"));ta.style.width="100%";ta.style.minHeight="160px";$("status").textContent=T("Select the text below and copy it.","Aşağıdaki metni seçip kopyalayın.");$("status").after(ta);ta.select()}
 /* timer */
 let tick=null;
-function renderTimer(){const T=state.timer,ph=PHASES[T.phase];const m=Math.floor(T.left/60),s=T.left%60;
+function renderTimer(){const M=state.timer,ph=PHASES[M.phase];const m=Math.floor(M.left/60),s=M.left%60;
   $("clock").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
-  $("phaseStep").textContent=T.started?ph[0]:"Ready";$("phaseName").textContent=T.started?ph[1]:"Group work · 23 min, then report-out";
-  $("startBtn").textContent=T.running?"Pause":(T.started?"Resume":"Start");
+  $("phaseStep").textContent=M.started?ph[0]:T("Ready","Hazır");$("phaseName").textContent=M.started?ph[1]:T("Group work · 23 min, then report-out","Grup çalışması · 23 dk, ardından sunum");
+  $("startBtn").textContent=M.running?T("Pause","Duraklat"):(M.started?T("Resume","Sürdür"):T("Start","Başlat"));
   const tot=PHASES.reduce((a,p)=>a+p[2],0);
-  $("track").innerHTML=PHASES.map((p,k)=>{const done=k<T.phase?1:k>T.phase?0:1-T.left/(p[2]*60);return `<i style="flex:${p[2]/tot}"><b style="width:${(T.started?done:0)*100}%"></b></i>`}).join("")}
-function step(){const T=state.timer;if(T.left>0){T.left--}else if(T.phase<PHASES.length-1){T.phase++;T.left=PHASES[T.phase][2]*60}else{T.running=false;clearInterval(tick)}save();renderTimer()}
-$("startBtn").addEventListener("click",()=>{const T=state.timer;T.started=true;T.running=!T.running;clearInterval(tick);if(T.running)tick=setInterval(step,1000);try{navigator.wakeLock&&T.running&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}save();renderTimer()});
-$("nextBtn").addEventListener("click",()=>{const T=state.timer;T.started=true;if(T.phase<PHASES.length-1){T.phase++;T.left=PHASES[T.phase][2]*60}else T.left=0;save();renderTimer()});
+  $("track").innerHTML=PHASES.map((p,k)=>{const done=k<M.phase?1:k>M.phase?0:1-M.left/(p[2]*60);return `<i style="flex:${p[2]/tot}"><b style="width:${(M.started?done:0)*100}%"></b></i>`}).join("")}
+function step(){const M=state.timer;if(M.left>0){M.left--}else if(M.phase<PHASES.length-1){M.phase++;M.left=PHASES[M.phase][2]*60}else{M.running=false;clearInterval(tick)}save();renderTimer()}
+$("startBtn").addEventListener("click",()=>{const M=state.timer;M.started=true;M.running=!M.running;clearInterval(tick);if(M.running)tick=setInterval(step,1000);try{navigator.wakeLock&&M.running&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}save();renderTimer()});
+$("nextBtn").addEventListener("click",()=>{const M=state.timer;M.started=true;if(M.phase<PHASES.length-1){M.phase++;M.left=PHASES[M.phase][2]*60}else M.left=0;save();renderTimer()});
 $("resetBtn").addEventListener("click",()=>{clearInterval(tick);state.timer={phase:0,left:PHASES[0][2]*60,running:false,started:false};save();renderTimer()});
+$("clearBtn").textContent=T("Clear this group","Bu grubu temizle");
 renderAll();
 })();
 </script>
+</body>
+</html>

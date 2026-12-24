@@ -38,6 +38,11 @@ const find = id => window.COURSE.find(m => m.id === id);
 export const M = [...LEVELS[0].ids, ...LEVELS[1].ids].map(find);
 window.COURSE = M;
 M.forEach(m => { m.q = window.QUIZ[m.id] || m.q; });
+/* Ön test ve son test: her temel modülden bir soru, iki seferde aynı sorular. Modül ve final sınavlarından
+   çıkarılır ki son test, cevabı daha önce gösterilmiş soruyu ölçmesin. Soru değişirse eski sonuçlarla karşılaştırılamaz. */
+const PICK = { temeller: 3, bilgi: 3, korunma: 0, mfa: 1, varlik: 1, hirsizlik: 8, isbirligi: 1, butunluk: 2, yz: 2 };
+export const PREPOST = M.map(m => m.q[PICK[m.id]]);
+M.forEach(m => { m.q = m.q.filter(q => !PREPOST.includes(q)); });
 /* Uzman kademesi: temel eğitimden ve belgesinden bağımsız ilerler. */
 export const X = window.EXPERT;
 X.forEach((m, i) => { m.no = M.length + 1 + i; });
@@ -47,11 +52,15 @@ export const TRACKS = {
   core: { key: 'final', mods: M, n: 20, pass: 15, per: 2, exam: 'egitim-final', cert: 'egitim-belge' },
   expert: { key: 'xfinal', mods: X, n: 24, pass: 18, per: 3, exam: 'egitim-uzman-final', cert: 'egitim-uzman-belge' }
 };
-const fresh = () => ({ read: {}, passed: {}, final: null, xfinal: null, name: '', path: '', feedback: {} });
+const fresh = () => ({ read: {}, passed: {}, final: null, xfinal: null, name: '', path: '', pathAt: 0, epoch: 0, pre: null, post: null, preSkip: false, feedback: {} });
 export const state = Object.assign(fresh(), S.load('course', {}));
 if (!state.feedback || typeof state.feedback !== 'object') state.feedback = {};
-export const save = () => { S.save('course', state); S.sideProgress?.(); };
-export const reset = () => { Object.assign(state, fresh()); save(); };
+export const save = () => { S.save('course', state); S.sideProgress?.(); S.queueSync?.(); };
+export const reset = () => { Object.assign(state, fresh(), { epoch: Math.max(Date.now(), state.epoch + 1) }); save(); };
+export const setPath = id => { state.path = id; state.pathAt = Date.now(); save(); };
+/* Ön test yalnız hiçbir ders okunmadan anlamlıdır; son test, ön testi ve finali bitirene açılır. */
+export const preOpen = () => !state.pre && !Object.keys(state.read).length && !Object.keys(state.passed).length && !state.final;
+export const postOpen = () => !!state.pre && !state.post && finalOk();
 export const cards = m => window.LESSONS[m.id];
 export const readCount = m => cards(m).filter((_, i) => state.read[`${m.id}:${i}`]).length;
 export const pathMods = id => PATHS.find(p => p.id === id)?.mods || [];
@@ -65,6 +74,7 @@ export function progress(){
 }
 export const percent = n => (lang() === 0 ? `%${n}` : `${n}%`);
 export const nextStep = () => {
+  if (preOpen() && !state.preSkip) return { href: 'egitim-ontest', title: T('Kısa ön test','Short pre-test'), label: T('Başla','Start'), i: 0 };
   /* Seçili rolde yolun sıradaki modülü önce önerilir. */
   const path = PATHS.find(p => p.id === state.path);
   const nextInPath = path && path.mods.map(id => M.find(m => m.id === id) || X.find(m => m.id === id)).filter(Boolean).find(m => !state.passed[m.id]);

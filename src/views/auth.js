@@ -1,6 +1,7 @@
 /* Giriş ve kayıt ekranı. Firebase Auth: e-posta/parola ve Google. */
 import { S, T, $ } from '../kit.js';
 import { emblem, wordmark } from '../emblem.js';
+import { VERIFY_PAGE } from '../site.js';
 import {
   auth, googleProvider,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail,
@@ -17,7 +18,7 @@ S.view('giris', main => {
   <section class="auth">
     <div class="auth-shell">
       <div class="auth-intro">
-        <a class="auth-brand" href="#giris" aria-label="Siber Biyogüvenlik Akademi">
+        <a class="auth-brand" href="#giris" aria-label="${T('Siber Biyogüvenlik Akademi','Cyberbiosecurity Academy')}">
           ${emblem('emblem-auth')}${wordmark()}
         </a>
         <p class="kicker">${T('Uygulamalı siber biyogüvenlik eğitimi','Applied cyberbiosecurity training')}</p>
@@ -25,7 +26,7 @@ S.view('giris', main => {
         <p class="hero-lead">${T('Laboratuvarınızdaki numuneyi, veriyi ve cihazı korumayı on yedi modülde öğrenin; sınavları geçin, belgelerinizi alın.','Learn to protect samples, data and instruments in your laboratory in seventeen modules; pass the exams and get your certificates.')}</p>
         <ul class="auth-points">
           <li class="p1"><b>17</b><span>${T('modül, üç kademe: temel, uygulayıcı, uzman','modules in three levels: foundations, practitioner, expert')}</span></li>
-          <li class="p2"><b>2</b><span>${T('tamamlama belgesi (çekirdek ve uzman kademesi)','certificates of completion (core and expert level)')}</span></li>
+          <li class="p2"><b>2</b><span>${T('karekodlu, çevrim içi doğrulanabilen belge','certificates with a QR code for online verification')}</span></li>
           <li class="p3"><b>TR/EN</b><span>${T('iki dilli içerik, sunumlar ve etkileşimli uygulamalar','bilingual content, talks and interactive exercises')}</span></li>
         </ul>
       </div>
@@ -42,26 +43,27 @@ S.view('giris', main => {
             <input id="au-name" name="name" type="text" autocomplete="name" maxlength="60" placeholder="${T('Belgenizde görünecek ad','Name to appear on your certificate')}">
           </label>
           <label class="auth-field">${T('E-posta','Email')}
-            <input id="au-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="ad@kurum.edu.tr">
+            <input id="au-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="${T('ad@kurum.edu.tr','name@institution.org')}">
           </label>
           <label class="auth-field">${T('Parola','Password')}
             <input id="au-pass" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="${T('En az 6 karakter','At least 6 characters')}">
           </label>
-          <label class="agree" id="f-stat" hidden><input id="au-stat" type="checkbox"><span>${T('İsteğe bağlı: kaydım, final sınavı deneme sayım ve geçip geçmediğim, adım olmadan toplu sayılarda kullanılabilir.','Optional: my registration, number of final exam attempts and whether I pass may be used, without my name, in totals.')}</span></label>
+          <label class="agree" id="f-sync" hidden><input id="au-sync" type="checkbox"><span>${T('İsteğe bağlı: ders ilerlemem ve sınav sonuçlarım hesabımda saklansın, başka cihazda kaldığım yerden devam edeyim.','Optional: keep my course progress and exam results in my account so I can continue on another device.')}</span></label>
+          <label class="agree" id="f-stat" hidden><input id="au-stat" type="checkbox"><span>${T('İsteğe bağlı: kaydım, final sınavı deneme sayım, geçip geçmediğim ve ön/son test puanım, adım olmadan toplu sayılarda kullanılabilir.','Optional: my registration, number of final exam attempts, whether I pass and my pre/post-test scores may be used, without my name, in totals.')}</span></label>
           <p class="auth-msg" id="au-msg" role="status" aria-live="polite"></p>
           <button class="btn solid big auth-submit" id="au-submit" type="submit">${T('Giriş yap','Sign in')}</button>
         </form>
         <p class="auth-links"><button type="button" class="link" id="au-forgot">${T('Parolamı unuttum','Forgot my password')}</button></p>
         <div class="auth-or"><span>${T('veya','or')}</span></div>
         <button type="button" class="btn auth-google" id="au-google">${GOOGLE_ICON}<span>${T('Google ile devam et','Continue with Google')}</span></button>
-        <p class="auth-fine">${T('Adınız belgenizde görünür. İlerlemeniz hesabınıza göre bu tarayıcıda saklanır.','Your name appears on your certificate. Your progress is stored in this browser under your account.')} ${T('Ad ve e-postanız Google Firebase’de tutulur.','Your name and email are held by Google Firebase.')} <a href="#gizlilik">${T('Gizlilik metni','Privacy notice')}</a></p>
+        <p class="auth-fine">${T('Adınız belgenizde görünür. İlerlemeniz bu tarayıcıda, isterseniz hesabınızda da saklanır.','Your name appears on your certificate. Your progress is stored in this browser and, if you choose, in your account.')} ${T('Ad ve e-postanız Google Firebase’de tutulur.','Your name and email are held by Google Firebase.')} <a href="#gizlilik">${T('Gizlilik metni','Privacy notice')}</a> · <a href="${VERIFY_PAGE}" target="_blank" rel="noopener">${T('Bir belgeyi doğrula','Verify a certificate')}</a></p>
       </div>
     </div>
   </section>`;
 
   const els = {
     form: $('#auth-form', main), msg: $('#au-msg', main),
-    nameWrap: $('#f-name', main), statWrap: $('#f-stat', main), stat: $('#au-stat', main), name: $('#au-name', main),
+    nameWrap: $('#f-name', main), statWrap: $('#f-stat', main), syncWrap: $('#f-sync', main), sync: $('#au-sync', main), stat: $('#au-stat', main), name: $('#au-name', main),
     email: $('#au-email', main), pass: $('#au-pass', main),
     submit: $('#au-submit', main), google: $('#au-google', main),
     forgot: $('#au-forgot', main), title: $('#auth-title', main)
@@ -81,7 +83,7 @@ S.view('giris', main => {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
       b.tabIndex = on ? 0 : -1;
     });
-    els.nameWrap.hidden = els.statWrap.hidden = next !== 'up';
+    els.nameWrap.hidden = els.statWrap.hidden = els.syncWrap.hidden = next !== 'up';
     els.pass.autocomplete = next === 'up' ? 'new-password' : 'current-password';
     els.title.textContent = next === 'up' ? T('Hesap oluşturun','Create an account') : T('Tekrar hoş geldiniz','Welcome back');
     els.forgot.hidden = next !== 'in';
@@ -116,10 +118,10 @@ S.view('giris', main => {
     try {
       if (tab === 'up') {
         /* Ad, sayfa yenilenirken kaybolmasın diye önce geçici olarak saklanır. */
-        try { if (name) localStorage.setItem('cbs.pendingName', name); if (els.stat.checked) localStorage.setItem('cbs.pendingStat', '1'); } catch(e){}
+        try { if (name) localStorage.setItem('cbs.pendingName', name); if (els.stat.checked) localStorage.setItem('cbs.pendingStat', '1'); if (els.sync.checked) localStorage.setItem('cbs.pendingSync', '1'); } catch(e){}
         let cred;
         try { cred = await createUserWithEmailAndPassword(auth, email, pass); }
-        catch (err) { try { localStorage.removeItem('cbs.pendingName'); localStorage.removeItem('cbs.pendingStat'); } catch(e){} throw err; }
+        catch (err) { try { localStorage.removeItem('cbs.pendingName'); localStorage.removeItem('cbs.pendingStat'); localStorage.removeItem('cbs.pendingSync'); } catch(e){} throw err; }
         if (name) updateProfile(cred.user, { displayName: name }).catch(() => {});
       } else {
         await signInWithEmailAndPassword(auth, email, pass);

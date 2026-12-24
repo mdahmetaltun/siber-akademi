@@ -1,5 +1,6 @@
 /* Herkese açık belge doğrulama. Giriş istemez; yalnız kodu bilinen tek kaydı okur. */
 import '@fontsource-variable/sora';
+import '@fontsource-variable/source-serif-4';
 import '@fontsource/ibm-plex-mono/500.css';
 import { firebaseConfig } from './config.js';
 
@@ -26,8 +27,12 @@ async function look(code){
 
 function row(dl, k, v){
   const dt = document.createElement('dt'), dd = document.createElement('dd');
-  dt.textContent = k; dd.textContent = v; dl.append(dt, dd);
+  const box = document.createElement('div');
+  dt.textContent = k; dd.textContent = v; box.append(dt, dd); dl.append(box);
 }
+/* Sonuç simgesi: renkten bağımsız da anlaşılsın diye işaretle birlikte. */
+const ICON = { ok: '<circle cx="26" cy="26" r="25" fill="#087F72"/><path d="M15 27l8 8 15-17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  no: '<circle cx="26" cy="26" r="25" fill="#B3104F"/><path d="M18 18l16 16M34 18L18 34" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' };
 function draw(){
   document.documentElement.lang = lang;
   document.title = L('Belge doğrulama · Siber Biyogüvenlik Akademi', 'Certificate check · Cyberbiosecurity Academy');
@@ -40,9 +45,12 @@ function draw(){
   const out = $('out'); out.textContent = '';
   if (!last) return;
   const box = document.createElement('div'), b = document.createElement('strong');
-  box.className = 'res ' + last.kind; box.append(b); out.append(box);
+  box.className = 'res ' + last.kind;
+  const head = document.createElement('div'); head.className = 'head';
+  if (ICON[last.kind]) head.innerHTML = `<svg viewBox="0 0 52 52" aria-hidden="true">${ICON[last.kind]}</svg>`;
+  head.append(b); box.append(head); out.append(box);
   if (last.kind === 'ok') {
-    b.textContent = L('Geçerli', 'Valid');
+    b.textContent = L('Geçerli belge', 'Valid certificate');
     const dl = document.createElement('dl'), d = last.data;
     row(dl, L('Ad', 'Name'), d.name);
     row(dl, L('Tarih', 'Date'), new Date(d.date + 'T12:00:00').toLocaleDateString(L('tr-TR', 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' }));
